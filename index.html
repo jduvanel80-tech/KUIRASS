@@ -1370,6 +1370,15 @@ ul.moves li.ex:focus-visible{outline:2px solid #FF5300;outline-offset:3px;border
 .pdays{display:flex;gap:6px}.pdays i{flex:1;height:30px;border-radius:6px;border:1.5px dashed #BFAE80}.pdays i.on{background:#FF5300;border:0}
 .pdots{display:flex;gap:6px;justify-content:center}.pdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.pdots i.on{background:#FF5300}
 
+.rol{display:none}
+.pap{background:var(--surface);border:0;border-radius:20px;margin:0;padding:22px 20px;min-height:280px;gap:12px;color:var(--ink,inherit)}
+.pap h2{color:inherit;font-size:24px}
+.pno{color:var(--muted);font-size:13px}
+.pt{color:var(--muted);font-size:17px}
+.pl{border-top:1px solid var(--line);color:inherit}
+.pill.o{color:inherit;border-color:var(--line)}
+.pdays i{border:1.5px dashed var(--line)}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1915,6 +1924,8 @@ KSEQ["clean2P"]=[["Pd1",0.5,"Départ"],["Pd2",0.35,"Hinge"],["Pd3",0.35,"Extensi
 KSEQ["press2P"]=[["Pe1",0.8,"Rack"],["Pe3",1.0,"Bras tendus"]];
 KSEQ["front2P"]=[["Pf1",0.7,"Haut"],["Pf2",0.8,"Bas"]];
 KSEQ["abc2P"]=[["Pd1",0.6,"Départ"],["Pd2",0.3,"Clean 1"],["Pd3",0.3,"Clean 1"],["Pd4",0.7,"Clean 1"],["Pd3",0.3,"Clean 2"],["Pd2",0.3,"Clean 2"],["Pd3",0.3,"Clean 2"],["Pd4",0.7,"Clean 2"],["Pe3",0.9,"Press"],["Pe1",0.5,"Press"],["Pf2",0.6,"Squat 1"],["Pf1",0.45,"Squat 1"],["Pf2",0.6,"Squat 2"],["Pf1",0.45,"Squat 2"],["Pf2",0.6,"Squat 3"],["Pf1",0.45,"Squat 3"]];
+KSEQ["abc2"]=KSEQ["abc2F"].map(([f,t,l])=>[f.slice(1),t,l]);
+KSEQ["abc"]=[["rack",0.6,"Départ"],["swingB",0.4,"Clean"],["cleanB",0.4,"Clean"],["pressB",0.5,"Press"],["top",0.9,"Press"],["rack",0.5,"Squat"],["frontB",0.8,"Squat"],["rack",0.5,"Squat"]];
 KSEQ["snatchF"]=[["Fsn1",.6,"Départ"],["Fsn2",.5,"Extension"],["Fsn3",.5,"Passage"],["Fsn4",.9,"Verrouillage"],["Fsn3",.35,"Descente"],["Fsn2",.35,"Descente"]];
 KSEQ["snatchP"]=[["Psn1",.6,"Départ"],["Psn2",.5,"Extension"],["Psn3",.5,"Passage"],["Psn4",.9,"Verrouillage"],["Psn3",.35,"Descente"],["Psn2",.35,"Descente"]];
 KSEQ["cp2"]=[["d1",0.5,"Départ"],["d2",0.3,"Clean 1"],["d3",0.3,"Clean 1"],["d4",0.7,"Clean 1"],["d3",0.3,"Clean 2"],["d2",0.3,"Clean 2"],["d3",0.3,"Clean 2"],["d4",0.7,"Clean 2"],["e3",0.9,"Press 1"],["e1",0.5,"Press 1"],["e3",0.9,"Press 2"],["e1",0.5,"Press 2"],["d3",0.3,"Retour"],["d2",0.3,"Retour"]];KSEQ["cp2F"]=[["Fd1",0.5,"Départ"],["Fd2",0.3,"Clean 1"],["Fd3",0.3,"Clean 1"],["Fd4",0.7,"Clean 1"],["Fd3",0.3,"Clean 2"],["Fd2",0.3,"Clean 2"],["Fd3",0.3,"Clean 2"],["Fd4",0.7,"Clean 2"],["Fe3",0.9,"Press 1"],["Fe1",0.5,"Press 1"],["Fe3",0.9,"Press 2"],["Fe1",0.5,"Press 2"],["Fd3",0.3,"Retour"],["Fd2",0.3,"Retour"]];KSEQ["cp2P"]=[["Pd1",0.5,"Départ"],["Pd2",0.3,"Clean 1"],["Pd3",0.3,"Clean 1"],["Pd4",0.7,"Clean 1"],["Pd3",0.3,"Clean 2"],["Pd2",0.3,"Clean 2"],["Pd3",0.3,"Clean 2"],["Pd4",0.7,"Clean 2"],["Pe3",0.9,"Press 1"],["Pe1",0.5,"Press 1"],["Pe3",0.9,"Press 2"],["Pe1",0.5,"Press 2"],["Pd3",0.3,"Retour"],["Pd2",0.3,"Retour"]];
@@ -2559,7 +2570,7 @@ function viewMore(){
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
  <p class="center-text"><button class="btn link" data-act="x-welcome">Revoir l'accueil</button></p></section>
  </div></details>
- <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 181</span></div></div>`;
+ <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 183</span></div></div>`;
 }
 
 function viewGuide(){
@@ -6858,8 +6869,8 @@ function welcomeShow(force){
     h=`${prog(5)}${fig("P17")}<h2 tabindex="-1">Quelle charge pour commencer ?</h2><p class="wl-sub">${st.level==="deb"?"Prends la plus légère. Commencer léger est plus efficace : tu soignes le geste, tu progresses plus vite et tu évites la blessure. Le carnet te dira quand monter.":"Parmi tes kettlebells, prends celle avec laquelle tu pousses 10 reps sans effort. Le carnet te dira quand monter."}</p><div class="wl-loads k5">${ks.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.load===k}" data-w="load" data-v="${k}"><b>${k}</b></button>`).join("")}</div><p class="wl-sub" id="wl-sum">${kbTxt(st.load,st.kb)} pour le press et l'ABC.</p>${nav("Suivant")}`}
    else{const deb=st.level==="deb",L=(a,b)=>`<div class="pl"><b>${a}</b><span>${b}</span></div>`,pill=(t,o)=>`<span class="pill${o?" o":""}">${t}</span>`;
     const PG=[
-     ["L'ABF en trois chiffres",`<div class="pn"><span class="pb">3</span><span>séances par semaine</span></div><div class="pn"><span class="pb">3</span><span>mouvements</span></div><div class="pn"><span class="pb">8</span><span>semaines</span></div>`],
-     ["Les trois mouvements",`${L("Clean","du sol à l'épaule")}${L("Press","au-dessus de la tête")}${L("Front squat","accroupi, kettlebell devant")}<p class="pt">Un tour d'ABC : 2 cleans, 1 press, 3 front squats.</p>`],
+     ["L'ABF en trois chiffres",`<p class="pt">ABF : Armor Building Formula, la « formule pour bâtir une armure ».</p><div class="pn"><span class="pb">3</span><span>séances par semaine</span></div><div class="pn"><span class="pb">3</span><span>mouvements</span></div><div class="pn"><span class="pb">8</span><span>semaines</span></div>`],
+     ["Les trois mouvements",`${L("Clean","du sol à l'épaule")}${L("Press","au-dessus de la tête")}${L("Front squat","accroupi, kettlebell devant")}<p class="pt">ABC : Armor Building Complex, l'enchaînement qui a donné son nom au programme. Un tour : 2 cleans, 1 press, 3 front squats.</p>`],
      ...(deb?[["Commence léger",`<p class="pt">Une charge légère te laisse soigner le geste. C'est plus efficace pour commencer : tu progresses plus vite et tu évites la blessure.</p>${L("Semaines 1-2","le rodage est fait pour ça")}<p class="pt">Le carnet te dira quand passer à la taille au-dessus. Rien ne presse.</p>`]]:[]),
      ["Le press, en séries courtes",`<p class="pt">Tu pousses la kettlebell au-dessus de ta tête, par petites séries : 2, 3, 5, puis 10 reps. Tu recommences jusqu'au total du jour.</p>${L("Exemple","20 reps au total")}<p class="pt">L'app compte les séries et lance les repos.</p>`],
      ["L'ABC, sans poser la kettlebell",`<p class="pt">Un tour : 2 cleans, 1 press, 3 front squats, d'une traite. Environ un tour par minute.</p>${L("Exemple","5 tours au total")}<p class="pt">Le but : enchaîner proprement, sans lâcher.</p>`],
@@ -6869,7 +6880,7 @@ function welcomeShow(force){
      ["Le repos compte",`<div class="pdays"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></div><p class="pt">Un jour de repos au moins entre deux séances. Les muscles poussent pendant que tu dors.</p><p class="pt">Le carnet propose la charge, et te dit quand monter ou redescendre.</p>`],
      ["Pour relire plus tard",`${L("Plan","Plan ABF : tout, pas à pas")}${L("Plan","Guide : un dossier par mouvement")}<p class="pt">Si une douleur apparaît, arrête-toi. Le carnet ne remplace pas un médecin.</p>`]];
     const n=PG.length;if(st.pg>n-1)st.pg=n-1;const p=PG[st.pg],last=st.pg===n-1;
-    h=`${fig("E")}<div class="parch"><div class="rol"></div><div class="pap"><span class="pno">${st.pg+1} sur ${n}${st.pg===0?" · glisse pour avancer":""}</span><h2 tabindex="-1">${p[0]}</h2>${p[1]}</div><div class="rol"></div></div><div class="pdots" role="img" aria-label="Parchemin ${st.pg+1} sur ${n}">${PG.map((_,k)=>`<i class="${k===st.pg?"on":""}"></i>`).join("")}</div>${nav(last?(force?"Fermer":"Lancer mon programme"):"Suivant")}${last&&!force?`<button class="btn" data-w="guide">Lancer et voir le Guide</button>`:""}`}
+    h=`${fig("E")}<div class="parch"><div class="pap"><span class="pno">${st.pg+1} sur ${n}${st.pg===0?" · glisse pour avancer":""}</span><h2 tabindex="-1">${p[0]}</h2>${p[1]}</div></div><div class="pdots" role="img" aria-label="Parchemin ${st.pg+1} sur ${n}">${PG.map((_,k)=>`<i class="${k===st.pg?"on":""}"></i>`).join("")}</div>${nav(last?(force?"Fermer":"Lancer mon programme"):"Suivant")}${last&&!force?`<button class="btn" data-w="guide">Lancer et voir le Guide</button>`:""}`}
    d.innerHTML=`<div class="wl-in">${h}</div>`;
    d.querySelector("h1,h2")?.focus({preventScroll:true});d.scrollTop=0;
   };
