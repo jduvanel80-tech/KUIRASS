@@ -1378,6 +1378,7 @@ ul.moves li.ex:focus-visible{outline:2px solid #FF5300;outline-offset:3px;border
 .pl{border-top:1px solid var(--line);color:inherit}
 .pill.o{color:inherit;border-color:var(--line)}
 .pdays i{border:1.5px dashed var(--line)}
+#wl-name::placeholder{color:var(--muted);opacity:.55}#wl-name:focus::placeholder{color:transparent}
 
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -2570,7 +2571,7 @@ function viewMore(){
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
  <p class="center-text"><button class="btn link" data-act="x-welcome">Revoir l'accueil</button></p></section>
  </div></details>
- <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 183</span></div></div>`;
+ <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 184</span></div></div>`;
 }
 
 function viewGuide(){
@@ -6846,7 +6847,7 @@ function welcomeShow(force){
    if(!fresh){localStorage.setItem("armor-welcome","1");return}
   }
   const firstOn=days=>{let t=today();for(let i=0;i<7;i++){if(days.includes(parseDay(t).getDay()))return t;t=addDays(t,1)}return today()};
-  const st={step:0,name:force?(P.name||""):"Yohanguas",kb:P.kbCount===1?1:2,pg:0,level:force?(P.level||""):"",kit:force?[...(kitSorted()||[])]:[],days:force&&abfDaysOk()?P.abfDays.slice():[],load:null};
+  const st={step:0,name:force?(P.name||""):"",kb:P.kbCount===1?1:2,pg:0,level:force?(P.level||""):"",kit:force?[...(kitSorted()||[])]:[],days:force&&abfDaysOk()?P.abfDays.slice():[],load:null};
   const d=document.createElement("div");d.id="welcome";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Bienvenue");
   const opt=(on,attr,t,sub)=>`<button type="button" class="wl-opt" aria-pressed="${on}" ${attr}><b>${t}</b>${sub?`<span>${sub}</span>`:""}</button>`;
   const N=6,prog=n=>`<div class="wl-prog" role="img" aria-label="Étape ${n} sur ${N}">${Array.from({length:N},(_,i)=>`<i class="${i+1<=n?"on":""}"></i>`).join("")}</div>`;
@@ -6861,12 +6862,12 @@ function welcomeShow(force){
   const draw=()=>{
    let h="";
    if(st.step===0)h=`<div class="wl-fig big">${scene("J")}</div><h1 tabindex="-1">KUIRASS<small>KETTLEBELL TRAINING</small></h1><p class="wl-sub">${force?"Ton programme de force, ta souplesse et ton padel, au même endroit.":"Un programme de kettlebell sur 8 semaines, guidé séance après séance. Quatre questions, puis on y va."}</p><ul class="wl-list"><li><b>Force</b><span>Le programme ABF : séances guidées, charges et répétitions suivies</span></li><li><b>Souplesse</b><span>Étirements et mobilité de 5 à 30 minutes</span></li><li><b>Padel</b><span>Échauffement avant de jouer, bilan sommeil et poids</span></li></ul><button class="btn primary big" data-w="next">${force?"Revoir la présentation":"Commencer"}</button>${force?'<button class="btn" data-w="close">Fermer</button>':""}`;
-   else if(st.step===1)h=`${prog(1)}${fig("G7")}<h2 tabindex="-1">Comment t'appelles-tu ?</h2><p class="wl-sub">Juste ton prénom, pour que le carnet te parle à toi.</p><label class="wl-field">Prénom<input id="wl-name" maxlength="30" autocomplete="given-name" value="${esc(st.name)}" placeholder="Ton prénom"></label>${nav("Suivant")}`;
-   else if(st.step===2)h=`${prog(2)}${fig(st.kb===1?"P1":"S7")}<h2 tabindex="-1">Ton matériel</h2><p class="wl-sub">Combien de kettlebells identiques utilises-tu en même temps ?</p><div class="wl-opts">${opt(st.kb===2,'data-w="kb" data-v="2"',"2 kettlebells","Le programme du livre")}${opt(st.kb===1,'data-w="kb" data-v="1"',"1 kettlebell","Version adaptée, mêmes volumes")}</div><p class="wl-sub">Touche toutes les tailles que tu possèdes, en kg.</p>${kitChips()}<p class="wl-sub" id="wl-sum">${st.kit.length?`Tu possèdes : ${st.kit.join(", ")} kg.`:"Choisis au moins une taille."}</p>${nav("Suivant")}`;
-   else if(st.step===3)h=`${prog(3)}${fig("G")}<h2 tabindex="-1">Tes 3 jours d'entraînement</h2><p class="wl-sub">Touche 3 jours de la semaine. Idéalement avec un jour de repos entre deux séances.</p>${dayChips()}<p class="wl-sub" id="wl-sum">${daysInfo()}</p>${nav("Suivant")}`;
+   else if(st.step===1)h=`${prog(1)}${fig("G7")}<h2 tabindex="-1">Comment t'appelles-tu ?</h2><p class="wl-sub">Juste ton prénom, pour que le carnet te parle à toi.</p><label class="wl-field">Prénom<input id="wl-name" maxlength="30" autocomplete="given-name" value="${esc(st.name)}" placeholder="${force?"Ton prénom":"Yohanguas"}"></label>${nav("Suivant")}`;
+   else if(st.step===2)h=`${prog(2)}${fig(st.kb===1?"P1":"S7")}<h2 tabindex="-1">Ton matériel</h2><p class="wl-sub">Combien de kettlebells identiques utilises-tu en même temps ?</p><div class="wl-opts">${opt(st.kb===2,'data-w="kb" data-v="2"',"2 kettlebells","Le programme du livre")}${opt(st.kb===1,'data-w="kb" data-v="1"',"1 kettlebell","Version adaptée, mêmes volumes")}</div><p class="wl-sub">Sélectionne toutes les kettlebells que tu possèdes, en kg.</p>${kitChips()}<p class="wl-sub" id="wl-sum">${st.kit.length?`Tu possèdes : ${st.kit.join(", ")} kg.`:"Choisis au moins une taille."}</p>${nav("Suivant")}`;
+   else if(st.step===3)h=`${prog(3)}${fig("G")}<h2 tabindex="-1">Tes 3 jours d'entraînement</h2><p class="wl-sub">Sélectionne 3 jours de la semaine. Idéalement avec un jour de repos entre deux séances.</p>${dayChips()}<p class="wl-sub" id="wl-sum">${daysInfo()}</p>${nav("Suivant")}`;
    else if(st.step===4)h=`${prog(4)}${fig("P4")}<h2 tabindex="-1">Ton niveau ?</h2><p class="wl-sub">Le programme est le même. Pour un débutant, le carnet insiste sur le départ léger.</p><div class="wl-opts">${opt(st.level==="deb",'data-w="lvl" data-v="deb"',"Je débute","Peu ou pas de kettlebell")}${opt(st.level==="conf",'data-w="lvl" data-v="conf"',"J'ai déjà pratiqué","Je connais clean, press et squat")}</div>${nav("Suivant")}`;
    else if(st.step===5){const ks=st.kit.length?st.kit:LOADS_STD;if(st.load==null||!ks.includes(st.load))st.load=st.level==="deb"?ks[0]:ks.includes(16)?16:ks[Math.floor((ks.length-1)/2)];
-    h=`${prog(5)}${fig("P17")}<h2 tabindex="-1">Quelle charge pour commencer ?</h2><p class="wl-sub">${st.level==="deb"?"Prends la plus légère. Commencer léger est plus efficace : tu soignes le geste, tu progresses plus vite et tu évites la blessure. Le carnet te dira quand monter.":"Parmi tes kettlebells, prends celle avec laquelle tu pousses 10 reps sans effort. Le carnet te dira quand monter."}</p><div class="wl-loads k5">${ks.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.load===k}" data-w="load" data-v="${k}"><b>${k}</b></button>`).join("")}</div><p class="wl-sub" id="wl-sum">${kbTxt(st.load,st.kb)} pour le press et l'ABC.</p>${nav("Suivant")}`}
+    h=`${prog(5)}${fig("P17")}<h2 tabindex="-1">Quelle charge pour commencer ?</h2><p class="wl-sub">${st.level==="deb"?"Même débutant, tu dois pouvoir presser 10 fois cette kettlebell sans effort. Prends la plus légère qui le permet : commencer léger est plus efficace, tu soignes le geste, tu progresses plus vite et tu évites la blessure. Le carnet te dira quand monter.":"Tu dois pouvoir presser 10 fois cette kettlebell sans effort. Prends la plus lourde qui le permet parmi les tiennes. Le carnet te dira quand monter."}</p><div class="wl-loads k5">${ks.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.load===k}" data-w="load" data-v="${k}"><b>${k}</b></button>`).join("")}</div><p class="wl-sub" id="wl-sum">${kbTxt(st.load,st.kb)} pour le press et l'ABC.</p>${nav("Suivant")}`}
    else{const deb=st.level==="deb",L=(a,b)=>`<div class="pl"><b>${a}</b><span>${b}</span></div>`,pill=(t,o)=>`<span class="pill${o?" o":""}">${t}</span>`;
     const PG=[
      ["L'ABF en trois chiffres",`<p class="pt">ABF : Armor Building Formula, la « formule pour bâtir une armure ».</p><div class="pn"><span class="pb">3</span><span>séances par semaine</span></div><div class="pn"><span class="pb">3</span><span>mouvements</span></div><div class="pn"><span class="pb">8</span><span>semaines</span></div>`],
