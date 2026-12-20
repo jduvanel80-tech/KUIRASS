@@ -6,10 +6,10 @@
 <title>Kuirass</title>
 <meta name="theme-color" content="#F2F1EB">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=18">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=18">
-<link rel="shortcut icon" href="favicon.ico?v=18">
-<link rel="apple-touch-icon" href="icon-192.png?v=18">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=19">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=19">
+<link rel="shortcut icon" href="favicon.ico?v=19">
+<link rel="apple-touch-icon" href="apple-touch-180.png?v=19">
 <meta name="mobile-web-app-capable" content="yes">
 
 <link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap">
@@ -1938,7 +1938,7 @@ let _lastRest="";
 function kRestNext(){let k,g=0;do{k=KREST[Math.floor(Math.random()*KREST.length)]}while(k===_lastRest&&++g<20);_lastRest=k;return k}
 function restPick(){X.rpm=X.rpm||{};const v=X.rpm[X.i];return typeof v==="string"&&KSCENE[v]?v:(X.rpm[X.i]=kRestNext())}
 const KDAY=["Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "Y8", "Y9", "Y10", "Y11", "Y12", "Y13", "Y14", "Y15", "Y16", "Y17", "Y18", "Y19", "Y20"];
-const KDAYJOKE=["Dodo autorisé. C'est écrit dans le règlement de l'armure.", "Aujourd'hui, la seule chose que tu soulèves, c'est un chapitre.", "Les protéines, ça se prépare… et ça se déguste, la cuisse en main.", "Le muscle pousse pendant que le hamac se balance.", "Aujourd'hui, la seule prise à réussir est au bout de la ligne.", "La seule chose à bien placer aujourd'hui, c'est le cavalier.", "Un café, le petit doigt levé. Même un chevalier a des manières.", "Tu regardes les étoiles. Le programme, lui, attend demain.", "Une kettlebell sur la nappe, pour que le vent n'emporte pas le pique-nique.", "Promenade à deux : lui tire sur la laisse, toi tu tiens la charge.", "Même balade, mais lui est plus rapide que toi. Laisse-le gagner.", "Un coup de chiffon et l'armure brille. Elle l'a bien mérité.", "Aujourd'hui, c'est quelqu'un d'autre qui pétrit. Toi, tu ne fais rien.", "Bain moussant, canard en renfort. Le casque, lui, ne bouge pas.", "Plaid, boisson chaude, zéro répétition.", "Le plus gros effort du jour : arroser une fleur sans la noyer.", "Aujourd'hui, seuls les pouces travaillent.", "Sieste officielle. La kettlebell garde la maison.", "Au menu : de quoi tout reconstruire. Goûte avant de resaler.", "Séance de yoga, niveau chevalier : l'équilibre est encore en cours d'installation."];
+const KDAYJOKE=["Les muscles poussent pendant que tu dors. Alors dors.", "Aujourd'hui, le seul tirage, c'est de tourner les pages.", "Les protéines, ça se mange. Cuisse comprise.", "Aujourd'hui, le seul swing, c'est celui du hamac.", "Le seul tirage du jour : la canne à pêche.", "Aujourd'hui, la seule pièce à déplacer, c'est un cavalier.", "Le petit doigt levé, c'est de la mobilité fine.", "Regarde bien : ce sont des kettlebells, mais très loin.", "La kettlebell tient la nappe. Elle a trouvé sa vraie vocation.", "Lui tire, toi tu retiens : ça compte quand même un peu comme de la force.", "Il file, tu suis. Cardio du jour : validé par le lévrier.", "Un coup de chiffon et ça brille. Même la rouille prend congé.", "Les muscles se reconstruisent, le masseur les encourage.", "Bain de bulles : récupération active. Les bulles… c'est le savon, hein ?", "Plaid, tisane, zéro série. Tu respectes le programme.", "Aujourd'hui, le plus lourd, c'est l'arrosoir. Même pas plein.", "Cardio des pouces : entraînement validé.", "La kettlebell garde la maison. Elle ne dort jamais.", "On goûte avant de resaler. Règle numéro un du chevalier.", "Équilibre sur une jambe : toujours en cours d'installation."];
 
 /* ---------- pictogrammes des mouvements (dessins originaux, 100 × 100) ---------- */
 const FIG=(()=>{
@@ -2523,7 +2523,7 @@ function viewMore(){
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
  <p class="center-text"><button class="btn link" data-act="x-welcome">Revoir l'accueil</button></p></section>
  </div></details>
- <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 175</span></div></div>`;
+ <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 177</span></div></div>`;
 }
 
 function viewGuide(){
