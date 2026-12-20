@@ -1347,6 +1347,17 @@ ul.moves li.ex:focus-visible{outline:2px solid #FF5300;outline-offset:3px;border
 .hero.k-rest .rbtns{gap:8px;margin-top:8px}
 .hero.k-rest .rbtns .btn,.hero.k-rest .rbtns .btn.primary.big{min-height:48px;font-size:16px}
 
+.wl-loads.k5{grid-template-columns:repeat(5,1fr);gap:6px}
+.wl-loads.k5 .wl-opt.sm{padding:8px 2px;min-height:44px}
+.wl-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wl-field input{width:100%}
+#welcome .wl-sub.small{font-size:14px}
+.wl-fig{display:flex;justify-content:center;margin:-4px 0}
+.wl-fig img{height:132px;width:auto;max-width:100%;object-fit:contain}
+.wl-fig.big img{height:172px}
+@media(max-height:760px){.wl-fig img{height:96px}.wl-fig.big img{height:130px}}
+#welcome{align-items:flex-start!important}.wl-in{margin:auto}
+
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
 </style>
@@ -1386,7 +1397,14 @@ const PLAN=[
 ].map(([week,day,order,press,abc,added])=>({week,day,order,press,abc,added:!!added}));
 const orderLabel={PA:"Press puis ABC",AP:"ABC puis press",P:"Press",A:"ABC"};
 const blocksOf=o=>({PA:["press","abc"],AP:["abc","press"],P:["press"],A:["abc"]}[o]);
-const LOADS=[12,14,16,18,20,22,24,26,28,30,32];
+const LOADS=Array.from({length:15},(_,i)=>4+2*i),LOADS_STD=[12,14,16,18,20,22,24,26,28,30,32];
+/* Mes kettlebells : liste des tailles possédées (vide = anciennes charges, 12 à 32 kg) */
+const kitSorted=()=>Array.isArray(P.kit)&&P.kit.length?[...new Set(P.kit)].sort((a,b)=>a-b):null;
+const myLoads=(...extra)=>[...new Set([...(kitSorted()||LOADS_STD),...extra.filter(x=>typeof x==="number"&&isFinite(x))])].sort((a,b)=>a-b);
+const minLoad=()=>kitSorted()?.[0]??12;
+const stepUp=l=>{const k=kitSorted();return k?(k.find(x=>x>l)??null):(l<32?l+2:null)};
+const stepDown=l=>{const k=kitSorted();return k?([...k].reverse().find(x=>x<l)??null):(l>12?l-2:null)};
+const warmKg=l=>{const k=kitSorted();return k?([...k].reverse().find(x=>x<=l*.62)??k[0]):12};
 
 // Les séances enregistrées avant ce réglage ont été faites à deux KB.
 const kbOf=x=>x?.kb===1?1:2;
@@ -1394,7 +1412,7 @@ const kbTxt=(kg,n)=>`${n===1?1:2} × ${kg} kg`;
 
 /* ---------- state ---------- */
 const nextMonday=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return iso(d)};
-const defaultProfile=()=>({startDate:"2026-11-30",spacing:"lmv",pressLoad:12,abcLoad:12,cycle:1,interval:60,sound:true,coach:true,soundKind:"classic",view:"Q",bigTouch:false,breathOff:false,camSync:true,kbCount:2,auto:true,warmup:true,extras:true,bench:true,pullMax:14,gap:5,swap:5,quotes:true,myQuotes:[],repSec:4,setupSec:10,blockRest:90,
+const defaultProfile=()=>({startDate:"2026-11-30",spacing:"lmv",pressLoad:12,abcLoad:12,cycle:1,interval:60,sound:true,coach:true,soundKind:"classic",view:"Q",bigTouch:false,breathOff:false,camSync:true,name:"",kit:[],abfDays:[],kbCount:2,auto:true,warmup:true,extras:true,bench:true,pullMax:14,gap:5,swap:5,quotes:true,myQuotes:[],repSec:4,setupSec:10,blockRest:90,
  restShort:30,restMid:60,restLong:120,heavy:false,pressSets:[],padelOff:[],padelLog:[],forceDays:[2,4,6],overrides:{},goals:[],plans:[],progs:[],off:{},vacs:[],measures:[],dismissed:{},updatedAt:0});
 let docs={};           // id -> document (profile, c1-w1d1, …)
 let P=defaultProfile();
@@ -1406,16 +1424,20 @@ const done=()=>sessions().filter(s=>!s.skipped);
 const planOf=(w,d)=>PLAN.find(p=>p.week===w&&p.day===d);
 const nextSlot=()=>PLAN.find(p=>!sess(p.week,p.day))||null;
 // Décalages : chaque date de la liste repousse d'un jour toutes les séances prévues à cette date théorique ou après.
-const rawDate=(w,d)=>addDays(P.startDate,(w-1)*7+(P.spacing==="lms"?[0,2,5]:[0,2,4])[d-1]);
+/* 3 jours libres : abfDays (jours de la semaine, 0 = dimanche). Sinon rythme du livre depuis la date de départ. */
+const abfDaysOk=()=>Array.isArray(P.abfDays)&&P.abfDays.length===3&&new Set(P.abfDays).size===3;
+const abfBase=()=>{const s=new Set(P.abfDays);let d=P.startDate;for(let i=0;i<7;i++){if(s.has(parseDay(d).getDay()))return d;d=addDays(d,1)}return P.startDate};
+const abfOffs=()=>{const bw=parseDay(abfBase()).getDay();return P.abfDays.map(w=>(w-bw+7)%7).sort((a,b)=>a-b)};
+const rawDate=(w,d)=>abfDaysOk()?addDays(abfBase(),(w-1)*7+abfOffs()[d-1]):addDays(P.startDate,(w-1)*7+(P.spacing==="lms"?[0,2,5]:[0,2,4])[d-1]);
 const shiftN=n=>{const k=(P.shifts||[]).filter(f=>f<=n).length;return k?addDays(n,k):n};
 const unshiftD=d=>{for(let i=0;i<=(P.shifts||[]).length;i++){const n=addDays(d,-i);if(shiftN(n)===d)return n}return null};
 /* Jours d'entraînement : une séance en retard est recalée sur le prochain jour prévu (lundi, mercredi, vendredi…), jamais tous les jours. */
-const allowedWd=()=>{const b=parseDay(P.startDate).getDay();return (P.spacing==="lms"?[0,2,5]:[0,2,4]).map(o=>(b+o)%7)};
+const allowedWd=()=>{if(abfDaysOk())return P.abfDays.slice();const b=parseDay(P.startDate).getDay();return (P.spacing==="lms"?[0,2,5]:[0,2,4]).map(o=>(b+o)%7)};
 const nextAllowed=s=>{const a=allowedWd();for(let i=0;i<8;i++){const x=addDays(s,i);if(a.includes(parseDay(x).getDay()))return x}return s};
 let _sd={k:"",v:{}};
 function slotDates(){
  const dn=done().filter(s=>s.cycle===P.cycle&&s.date),last=dn.reduce((m,s)=>s.date>m?s.date:m,"");
- const key=[today(),P.startDate,P.spacing,(P.shifts||[]).join(),P.cycle,sessions().length,last].join("|");
+ const key=[today(),P.startDate,P.spacing,(P.abfDays||[]).join("."),(P.shifts||[]).join(),P.cycle,sessions().length,last].join("|");
  if(_sd.k===key)return _sd.v;
  let floor=today();if(last&&addDays(last,1)>floor)floor=addDays(last,1);
  const v={};let prev=null,pushed=false,first=true;
@@ -1491,21 +1513,21 @@ function advice(){
  const early=!sess(3,1);
  const lp=last("press");
  if(lp&&lp.pressLoad===P.pressLoad&&kbOf(lp)===P.kbCount&&!lp.pain){
-  if(lp.reserve==="4+"&&lp.technique!==false&&P.pressLoad<32&&early)
-   out.push({key:`pu-${lp.id}`,title:`Press : essaie ${kbTxt(P.pressLoad+2,P.kbCount)}`,text:"Il te restait au moins 4 reps sur les séries de 10, avec une technique propre.",field:"pressLoad",to:P.pressLoad+2});
+  if(lp.reserve==="4+"&&lp.technique!==false&&stepUp(P.pressLoad)!=null&&early)
+   out.push({key:`pu-${lp.id}`,title:`Press : essaie ${kbTxt(stepUp(P.pressLoad),P.kbCount)}`,text:"Il te restait au moins 4 reps sur les séries de 10, avec une technique propre.",field:"pressLoad",to:stepUp(P.pressLoad)});
   else if(lp.reserve==="0")
-   out.push({key:`pd-${lp.id}`,title:P.pressLoad>12?`Press : redescends à ${kbTxt(P.pressLoad-2,P.kbCount)}`:"Press : passe en échelles 2-3-5",text:"Les séries de 10 ne sont pas passées proprement.",field:P.pressLoad>12?"pressLoad":"heavy",to:P.pressLoad>12?P.pressLoad-2:true});
-  else if(!early&&lp.difficulty<=3&&P.pressLoad<32)
-   out.push({key:`pl-${lp.id}`,title:`Press : ${kbTxt(P.pressLoad,P.kbCount)} paraît léger`,text:"Change en cours de bloc seulement si la charge est clairement mal choisie.",field:"pressLoad",to:P.pressLoad+2});
+   out.push({key:`pd-${lp.id}`,title:stepDown(P.pressLoad)!=null?`Press : redescends à ${kbTxt(stepDown(P.pressLoad),P.kbCount)}`:"Press : passe en échelles 2-3-5",text:"Les séries de 10 ne sont pas passées proprement.",field:stepDown(P.pressLoad)!=null?"pressLoad":"heavy",to:stepDown(P.pressLoad)!=null?stepDown(P.pressLoad):true});
+  else if(!early&&lp.difficulty<=3&&stepUp(P.pressLoad)!=null)
+   out.push({key:`pl-${lp.id}`,title:`Press : ${kbTxt(P.pressLoad,P.kbCount)} paraît léger`,text:"Change en cours de bloc seulement si la charge est clairement mal choisie.",field:"pressLoad",to:stepUp(P.pressLoad)});
  }
  const la=last("abc");
  if(la&&la.abcLoad===P.abcLoad&&kbOf(la)===P.kbCount&&!la.pain){
-  if(early&&la.abc>=10&&la.difficulty<=5&&la.technique!==false&&P.abcLoad<32)
-   out.push({key:`au-${la.id}`,title:`ABC : essaie ${kbTxt(P.abcLoad+2,P.kbCount)}`,text:`${la.abc} tours faciles avec une technique propre.`,field:"abcLoad",to:P.abcLoad+2});
-  else if(la.technique===false&&P.abcLoad>12)
-   out.push({key:`ad-${la.id}`,title:`ABC : redescends à ${kbTxt(P.abcLoad-2,P.kbCount)}`,text:"Ta technique s'est dégradée.",field:"abcLoad",to:P.abcLoad-2});
-  else if(!early&&la.difficulty<=3&&P.abcLoad<32)
-   out.push({key:`al-${la.id}`,title:`ABC : ${kbTxt(P.abcLoad,P.kbCount)} paraît léger`,text:"Tu peux d'abord ajouter des tours. Change la charge seulement si elle est clairement mal choisie.",field:"abcLoad",to:P.abcLoad+2});
+  if(early&&la.abc>=10&&la.difficulty<=5&&la.technique!==false&&stepUp(P.abcLoad)!=null)
+   out.push({key:`au-${la.id}`,title:`ABC : essaie ${kbTxt(stepUp(P.abcLoad),P.kbCount)}`,text:`${la.abc} tours faciles avec une technique propre.`,field:"abcLoad",to:stepUp(P.abcLoad)});
+  else if(la.technique===false&&stepDown(P.abcLoad)!=null)
+   out.push({key:`ad-${la.id}`,title:`ABC : redescends à ${kbTxt(stepDown(P.abcLoad),P.kbCount)}`,text:"Ta technique s'est dégradée.",field:"abcLoad",to:stepDown(P.abcLoad)});
+  else if(!early&&la.difficulty<=3&&stepUp(P.abcLoad)!=null)
+   out.push({key:`al-${la.id}`,title:`ABC : ${kbTxt(P.abcLoad,P.kbCount)} paraît léger`,text:"Tu peux d'abord ajouter des tours. Change la charge seulement si elle est clairement mal choisie.",field:"abcLoad",to:stepUp(P.abcLoad)});
  }
  const vb=window.vacBack?.();
  if(vb){const long=vacDays(vb)>10;out.push(long?{key:`vd-${vb.id}`,title:"Reprise après vacances",text:`${vacDays(vb)} jours sans entraînement : baisse press et ABC d'un palier pour la première séance, puis remonte.`,field:"deload",to:0}:{key:`vr-${vb.id}`,title:"Reprise après vacances",text:"Reprends à tes charges habituelles et ne monte rien sur la première séance."})}
@@ -2307,7 +2329,7 @@ function viewToday(){
  }else if(abfOff){if(!forceOn(today())){const pd=planDue(today());h+=pd.length?`<div class="hero k-rest"><div><span class="pill rest">Plans</span><h2>${pd.length>1?pd.length+" séances prévues":"Une séance prévue"}</h2><div class="muted">Tes plans du jour sont juste en dessous.</div></div><div class="btns"><button class="btn" data-act="mob">Étirements</button></div></div>`:restCard(all,n)}}else if(!n)h+=cycleEnd();else if(!forceOn(today())||abfDay(today()))h+=restCard(all,n);
  h+=forceCard();
  const tb=h;h=hh+dayNav(tb)+quickBar()+planToday();
- {const hd=HDATE||today(),k=Math.round((parseDay(hd)-parseDay(today()))/864e5),T=k===0?"Aujourd'hui":k===1?"Demain":k===2?"Après-demain":k===-1?"Hier":k===-2?"Avant-hier":k>2?`Dans ${k} jours`:`Il y a ${-k} jours`;h=h.replace("@@T@@",T).replace("@@S@@",esc(fmtDay(hd,true)))}
+ {const hd=HDATE||today(),k=Math.round((parseDay(hd)-parseDay(today()))/864e5),T=k===0?"Aujourd'hui":k===1?"Demain":k===2?"Après-demain":k===-1?"Hier":k===-2?"Avant-hier":k>2?`Dans ${k} jours`:`Il y a ${-k} jours`;h=h.replace("@@T@@",T).replace("@@S@@",(P.name?"Salut "+esc(P.name)+" · ":"")+esc(fmtDay(hd,true)))}
  h+=advice().map(a=>`<div class="note info"><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p><p class="small muted">Repère ajouté, hors livre.</p><div class="btns">${a.field?`<button class="btn primary" data-act="accept" data-key="${a.key}">Appliquer</button>`:""}<button class="btn" data-act="dismiss" data-key="${a.key}">${a.field?"Garder ma charge":"Compris"}</button></div></div>`).join("");
  const up=upNext().filter(i=>i.date>today()).slice(0,3);
  h+=calendarSection()+(P.quotes===false?"":quoteCard());
@@ -2471,15 +2493,17 @@ function viewBody(){
 /* ---------- Réglages et guide ---------- */
 const opts=(list,cur)=>list.map(([v,l])=>`<option value="${v}" ${String(v)===String(cur)?"selected":""}>${l}</option>`).join("");
 function viewMore(){
- const loads=LOADS.map(k=>[k,kbTxt(k,P.kbCount)]),one=P.kbCount===1;
+ const loads=myLoads(P.pressLoad,P.abcLoad).map(k=>[k,kbTxt(k,P.kbCount)]),one=P.kbCount===1,shownDays=Array.isArray(P.abfDays)&&P.abfDays.length?P.abfDays:allowedWd();
  return `<header class="top"><h1>Réglages</h1></header>
  <details class="setgrp" id="g-prog" ${SETOPEN["prog"]?"open":""}><summary><b>Programme</b><span>Kettlebells, jours, charges, compléments</span></summary><div class="setin stack">
  <div class="panel stack"><h3>Mon programme</h3>
+ <label class="field">Prénom<input data-set="name" id="s-name" maxlength="30" autocomplete="given-name" value="${esc(P.name||"")}"></label>
  <label class="field">Nombre de kettlebells<select data-set="kbCount" id="s-kb">${opts([[2,"2 kettlebells"],[1,"1 kettlebell"]],P.kbCount)}</select></label>
  ${one?'<p class="small muted">L\'ABC et le press à une KB viennent du livre. Garder les volumes des 8 semaines est une adaptation, hors livre : un tour est plus long et compte 4 squats au lieu de 3. Réduis l\'objectif si c\'est trop.</p>':""}
+ <fieldset><legend>Mes kettlebells (tailles que je possède)</legend><div class="wl-loads k5">${LOADS.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${(P.kit||[]).includes(k)}" data-act="x-kit" data-v="${k}"><b>${k}</b></button>`).join("")}</div><p class="small muted">Les charges et les montées de poids ne proposent que ces tailles. Si rien n'est touché, tu as le choix de 12 à 32 kg.</p></fieldset>
  <label class="field">Date de la première séance<input type="date" data-set="startDate" id="s-start" value="${esc(P.startDate)}"></label>
  <p class="small muted">Attention : les jours de séance se calculent à partir de cette date (par exemple un lundi donne lundi, mercredi, vendredi). La changer recale tout le plan et remet les décalages à zéro. Tes séances déjà faites ne bougent pas.</p>
- <label class="field">Jours d'entraînement<select data-set="spacing" id="s-spacing">${opts([["lmv","Jours 1, 3 et 5 (lundi, mercredi, vendredi)"],["lms","Jours 1, 3 et 6 (lundi, mercredi, samedi)"]],P.spacing)}</select></label>
+ <fieldset><legend>Jours d'entraînement (3 jours)</legend><div class="seg">${FDAYS.map(([d,l])=>`<button type="button" aria-pressed="${shownDays.includes(d)}" data-act="x-abfday" data-v="${d}">${l}</button>`).join("")}</div><p class="small muted">Touche exactement 3 jours, sans séance deux jours d'affilée si possible. Tes séances déjà faites ne bougent pas.</p></fieldset>
  <div class="grid2"><label class="field">Charge press<select data-set="pressLoad" id="s-pl">${opts(loads,P.pressLoad)}</select></label><label class="field">Charge ABC<select data-set="abcLoad" id="s-al">${opts(loads,P.abcLoad)}</select></label></div>
  <label class="field">Échelles de press<select data-set="heavy" id="s-heavy">${opts([["false","2-3-5-10"],["true","2-3-5 (charges lourdes)"]],P.heavy)}</select></label></div>
  <label class="field">Mes séries de press (remplace l'échelle)<input data-set="pressSets" id="s-sets" inputmode="text" placeholder="vide : échelle ci-dessus" value="${esc((P.pressSets||[]).join("-"))}"></label>
@@ -2523,7 +2547,7 @@ function viewMore(){
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
  <p class="center-text"><button class="btn link" data-act="x-welcome">Revoir l'accueil</button></p></section>
  </div></details>
- <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 177</span></div></div>`;
+ <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 179</span></div></div>`;
 }
 
 function viewGuide(){
@@ -2629,7 +2653,7 @@ function resultForm(w,d,pre,cycle=P.cycle){
 function drawForm(){
  const{w,d,v}=form,p=planOf(w,d),b=blocksOf(p.order);
  const seg=(k,list)=>`<div class="seg">${list.map(([val,l])=>`<button type="button" aria-pressed="${v[k]===val}" data-act="pick" data-k="${k}" data-v='${JSON.stringify(val)}'>${l}</button>`).join("")}</div>`;
- const loads=k=>`<select id="f-${k}" data-f="${k}">${opts(LOADS.map(x=>[x,kbTxt(x,v.kb)]),v[k])}</select>`;
+ const loads=k=>`<select id="f-${k}" data-f="${k}">${opts(myLoads(v[k]).map(x=>[x,kbTxt(x,v.kb)]),v[k])}</select>`;
  $("#form").innerHTML=`<div class="overlay"><form class="inner" id="resultform"><div class="row between"><h2 style="margin:0">Bilan, semaine ${w} jour ${d}</h2><button type="button" class="btn link" data-act="form-cancel">${form.fromRun?"Retour à la séance":"Annuler"}</button></div>
  <label class="field">Date<input type="date" id="f-date" data-f="date" value="${esc(v.date)}" required></label>
  <fieldset><legend>Nombre de kettlebells</legend>${seg("kb",[[2,"2"],[1,"1"]])}</fieldset>
@@ -3182,7 +3206,7 @@ document.addEventListener("toggle",e=>{if(e.target.id==="fedit")FEO=e.target.ope
 function viewProg(p){
  const h=libSessions(p.id),n=h.length,c=libCfg(p),list=stepsFor(p,n,c),t=totals(list);
  const preview=previewOf(list);
- const kg=p.eq==="kb"?`<select data-xset="kg" data-id="${p.id}" id="x-kg">${opts(LOADS.map(k=>[k,`${k} kg`]),c.kg)}</select>`:`<input data-xset="kg" data-id="${p.id}" id="x-kg" inputmode="decimal" value="${c.kg}">`;
+ const kg=p.eq==="kb"?`<select data-xset="kg" data-id="${p.id}" id="x-kg">${opts(myLoads(c.kg).map(k=>[k,`${k} kg`]),c.kg)}</select>`:`<input data-xset="kg" data-id="${p.id}" id="x-kg" inputmode="decimal" value="${c.kg}">`;
  const go=store.get(XKEY)?.prog===p.id?`<button class="btn primary big" data-act="x-start" data-id="${p.id}">Reprendre la séance en cours</button><button class="btn" data-act="x-abandon">Abandonner la séance en cours</button>`:`<button class="btn primary big" data-act="x-start" data-id="${p.id}">Commencer la séance</button><button class="btn link" data-act="x-manual" data-id="${p.id}">Saisir sans minuteur</button>`;
  const best=h.filter(s=>s.complete&&s.sec>0&&s.v===(c.o.v||null)),fast=best.length?Math.min(...best.map(s=>s.sec)):null;
  return `<p><a href="#autres">Tous les entraînements</a>${p.custom?` · <a href="#plans/${p.id}">Modifier ce programme</a>`:""}</p><header class="top"><h1>${esc(p.name)}</h1><div class="muted">${esc(p.what)}</div></header><div class="stack">
@@ -3333,6 +3357,10 @@ if(act==="x-unshift"){const a=[...(P.shifts||[])];if(!a.length)return;a.pop();P.
  if(act==="x-calm"){CALM+=+el.dataset.d;CALSEL=null;const y=window.scrollY;forceRender();window.scrollTo(0,y);return}
  if(act==="x-calsel"){CALSEL=el.dataset.date;const y=window.scrollY;forceRender();window.scrollTo(0,y);return}
  if(act==="x-view"){const d=el.dataset.d,v=el.dataset.v,c=d?gview(d):(P.view||"Q");let a=[..."QFP"].filter(x=>c.includes(x));a=a.includes(v)?a.filter(x=>x!==v):[...a,v];if(!a.length)return;const nv=[..."QFP"].filter(x=>a.includes(x)).join("");if(d)P.vw={...(P.vw||{}),[d]:nv};else{P.view=nv;P.vw={}}saveProfile();guideRefresh(d||"");return}
+ if(act==="x-kit"){const k=+el.dataset.v,a=Array.isArray(P.kit)?P.kit:[];P.kit=a.includes(k)?a.filter(z=>z!==k):[...a,k].sort((x,y)=>x-y);saveProfile();const y=window.scrollY;forceRender();window.scrollTo(0,y);return}
+ if(act==="x-abfday"){const d=+el.dataset.v;let a=Array.isArray(P.abfDays)&&P.abfDays.length?P.abfDays.slice():allowedWd();
+  if(a.includes(d))a=a.filter(z=>z!==d);else{if(a.length>=3)return toast("3 jours exactement : retire-en un d'abord.");a=[...a,d]}
+  P.abfDays=a;if(a.length===3)P.shifts=[];saveProfile();const y=window.scrollY;forceRender();window.scrollTo(0,y);return}
  if(act==="x-fday"){const d=+el.dataset.v,a=P.forceDays||[];P.forceDays=a.includes(d)?a.filter(z=>z!==d):[...a,d].sort();saveProfile();const y=window.scrollY;forceRender();window.scrollTo(0,y);return}
  const id=el.dataset.id;
  if(act==="x-start")return xStart(id);
@@ -3926,7 +3954,7 @@ function extraForm(w,d,c,made){
  $("#form").innerHTML=`<div class="overlay"><form class="inner" id="extraform"><div class="row between"><h2 style="margin:0">Compléments, S${w} J${d}</h2><button type="button" class="btn link" data-act="extra-cancel">Annuler</button></div>
  <label class="field">Date<input type="date" id="xe-date" value="${esc(old?.date||sess(w,d,c)?.date||today())}" required></label>
  <fieldset><legend>Tractions, reps par série</legend><div class="grid2">${Array.from({length:rows},(_,i)=>input("data-pull",`Série ${i+1}`,pull[i]??(made?0:""))).join("")}</div></fieldset>
- ${type?`<fieldset><legend>${BENCH_NAME[type]}, reps par série${P.kbCount===1?" et par bras":""}</legend><label class="field">Charge par KB<select id="xe-load">${opts(LOADS.map(k=>[k,`${k} kg`]),old?.bench?.load||x.bench?.load||12)}</select></label><div class="grid2">${[0,1,2].map(i=>input("data-bench",`Série ${i+1}`,old?.bench?.reps[i])).join("")}</div></fieldset>`:""}
+ ${type?`<fieldset><legend>${BENCH_NAME[type]}, reps par série${P.kbCount===1?" et par bras":""}</legend><label class="field">Charge par KB<select id="xe-load">${opts(myLoads().map(k=>[k,`${k} kg`]),old?.bench?.load||x.bench?.load||12)}</select></label><div class="grid2">${[0,1,2].map(i=>input("data-bench",`Série ${i+1}`,old?.bench?.reps[i])).join("")}</div></fieldset>`:""}
  <label class="field">Douleur<select id="xe-pain">${opts([["false","Aucune"],["true","Oui"]],!!old?.pain)}</select></label>
  <button class="btn primary big">Enregistrer</button></form></div>`;
 }
@@ -3967,7 +3995,7 @@ const WU={
  front2:["Front squats 2 KB",25,"5 reps","Buste gainé, KB posées sur l'avant-bras et la poitrine."],
  front1:["Front squats 1 KB",22,"5 reps","KB sur la poitrine d'un côté, buste gainé.","côté"],
  clean2:["Cleans 2 KB",18,"3 reps","Même geste qu'avec une KB, les deux ensemble."],
- halo:["Halos KB",30,"8 par sens","KB de 12 kg autour de la tête, coudes près du corps."],
+ halo:["Halos KB",30,"8 par sens","Une KB légère autour de la tête, coudes près du corps."],
  rot:["Rotation externe couché sur le côté",30,"12 lentes par bras","Haltère de 2-4 kg, coude collé au corps. Renforce la coiffe des rotateurs.","bras"],
  wext:["Extension de poignet excentrique",30,"12 par bras","Haltère de 2-4 kg, descente en 3-4 s. Prévient le tennis elbow.","bras"],
  swingl:["Swings légers",30,"10 reps","KB de 20 kg, hanches qui claquent."],
@@ -3987,7 +4015,8 @@ const swapSec=()=>isNum(P.swap)?clamp(Math.round(P.swap),0,30):5;
 const swapField=id=>`<label class="field">Temps pour changer de côté<select data-set="swap" id="${id}">${[0,3,5,8,10,15,20].map(n=>`<option value="${n}" ${n===swapSec()?"selected":""}>${n?n+" secondes":"Aucun"}</option>`).join("")}</select></label>`;
 const swapSteps=()=>swapSec()?[{...R(swapSec()),ready:true}]:[];
 const gapSteps=()=>gapSec()?[{...R(gapSec()),ready:true}]:[];
-const lightOf=load=>load<=14?12:clamp(Math.round(load*.67/2)*2,12,load-2);
+const lightOf=load=>{const k=kitSorted();if(!k)return load<=14?12:clamp(Math.round(load*.67/2)*2,12,load-2);return [...k].reverse().find(x=>x<load&&x<=load*.72)??(stepDown(load)??load)};
+const lightPair=l=>{const a=[warmKg(l),lightOf(l)];return kitSorted()?[...new Set(a)]:a};
 // Échauffement padel : environ 10 minutes, debout, sans raquette. [zone, mouvement, secondes, consigne, changer de jambe à mi-temps]
 const PADEL=[
  ["Départ","Trot sur place",60,"Léger, bras relâchés. Monte en rythme doucement pour faire monter le cœur et réchauffer les muscles."],
@@ -4049,15 +4078,15 @@ function wuSteps(type){
   (p.b===1?[", côté gauche",", côté droit"]:[""]).forEach((side,i)=>{out.push(...(i?swapSteps():gapSteps()));
    out.push({...step("Mobilité",name+side,p.b===1?25:30,p.b===1?"25 s":"30 s",`${p.t} Ajouté pour ta priorité : ${ZONES_NAME[z]}.`),added:true})})});
  (abc?["deadbug","scap"]:["scap","deadbug"]).forEach(k=>add("Activation",k));
- const G="Montée en charge",kg="Avec 12 kg.";
+ const G="Montée en charge",kg=`Avec ${warmKg(abc?P.abcLoad:P.pressLoad)} kg.`;
  if(abc){
   ["dead","clean","press",one?"front1":"front2",!one&&"clean2"].filter(Boolean).forEach(k=>add(G,k,kg));
-  const loads=P.abcLoad>14?[12,lightOf(P.abcLoad)]:[P.abcLoad];
+  const loads=P.abcLoad>warmKg(P.abcLoad)+2?lightPair(P.abcLoad):[P.abcLoad];
   loads.forEach((l,i)=>{out.push({...R(i?30:10),ready:true});out.push(step(G,loads.length>1?`Tour d'ABC léger ${i+1} sur 2`:"Un tour d'ABC tranquille",one?70:45,`${l} kg`,one?"Sans forcer : les deux moitiés du tour, à une KB.":"Sans forcer : 2 cleans, 1 press, 3 front squats."))});
  }else{
   ["clean","press"].forEach(k=>add(G,k,kg));
-  const loads=[12,lightOf(P.pressLoad)];
-  loads.forEach((l,i)=>{out.push({...R(i?30:10),ready:true});out.push(step(G,`2 cleans et 2 press, ${one?"1":"2"} KB, tour ${i+1} sur 2`,one?35:25,`${l} kg`,one?"Chaque bras, sans forcer.":"Sans forcer."))});
+  const loads=lightPair(P.pressLoad);
+  loads.forEach((l,i)=>{out.push({...R(i?30:10),ready:true});out.push(step(G,`2 cleans et 2 press, ${one?"1":"2"} KB, tour ${i+1} sur ${loads.length}`,one?35:25,`${l} kg`,one?"Chaque bras, sans forcer.":"Sans forcer."))});
  }
  return out;
 }
@@ -4092,7 +4121,7 @@ function forceWuSteps(v){
  if(T("push")&&v==="A"){add("Activation","pushs");why.push(`${pick("push")} : pompes lentes pour réveiller pecs, triceps et gainage`)}
  if(T("hinge")||T("uni")){
   if(T("uni")||v==="B"){add("Activation","bridge");add("Activation","rdl1");why.push(`${pick("uni")||pick("hinge")} : pont fessier puis charnière sur une jambe, pour les fessiers et l'équilibre`)}
-  else{add("Activation","dead","Avec 12 kg.");why.push(`${pick("hinge")} : soulevé de terre léger pour apprendre la charnière de hanche avant la charge`)}}
+  else{add("Activation","dead",`Avec ${warmKg(P.abcLoad)} kg.`);why.push(`${pick("hinge")} : soulevé de terre léger pour apprendre la charnière de hanche avant la charge`)}}
  if(v==="B"&&T("leg"))add("Activation","coss");
  if(T("row")||T("delt")){add("Activation","yraise");why.push(`${pick("row")||pick("delt")} : élévations en Y pour les fixateurs d'omoplates et l'arrière d'épaule`)}
  if(T("calf")){add("Activation","calf");why.push("mollets au programme : montées sur les pointes pour chauffer le tendon d'Achille")}
@@ -4159,7 +4188,7 @@ function wuIntro(){
   h+=`<li class="ex" role="button" tabindex="0">${figFor(m.name,"mini")||'<span class="fig mini"></span>'}<span><strong>${esc(m.name)}</strong><br><span class="small muted">${esc(m.text)}</span><span class="wzi">${wuMap(m.name)}</span></span></li>`}
  const min=Math.round(totals(X.steps.filter(s=>!s.final)).sec/60);
  const intro=X.prog==="wupadel"?"Debout, au bord du terrain, sans raquette. Aucune douleur : réduis l'amplitude si ça gêne.":"Termine en te sentant plus mobile, pas fatigué.";
- const abfW=["Montée en température : 1 minute de cardio léger, pour que les muscles et le cœur soient prêts.","Mobilité : hanches, colonne et épaules, les zones que l'ABC et le press sollicitent le plus.","Activation : dead bug et pompes scapulaires, pour gainer le tronc et poser les omoplates avant de porter.","Montée en charge : les gestes de la séance à 12 kg, puis un tour léger, pour que le premier vrai tour soit propre."];
+ const abfW=["Montée en température : 1 minute de cardio léger, pour que les muscles et le cœur soient prêts.","Mobilité : hanches, colonne et épaules, les zones que l'ABC et le press sollicitent le plus.","Activation : dead bug et pompes scapulaires, pour gainer le tronc et poser les omoplates avant de porter.","Montée en charge : les gestes de la séance à une charge légère, puis un tour léger, pour que le premier vrai tour soit propre."];
  const why=X.prog&&X.prog.startsWith("wuforce")&&WU_WHY.length?`<details class="hdet"><summary>Pourquoi cet échauffement</summary><ul class="small">${WU_WHY.map(w=>`<li>${esc(w[0].toUpperCase()+w.slice(1))}.</li>`).join("")}</ul></details>`:X.prog&&/^wu(abc|press|both)$/.test(X.prog)?`<details class="hdet"><summary>Pourquoi cet échauffement</summary><ul class="small">${abfW.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>`:"";
  return `<p>Environ ${min} minutes. Les mouvements s'enchaînent seuls. ${intro}</p>${why}
  <button class="btn primary big" data-act="x-go">Lancer l'échauffement</button>${X.then?'<button class="btn" data-act="x-skip">Passer, aller à la séance</button>':""}${h}</ul></div>`;
@@ -6452,7 +6481,7 @@ function cleanBackup(raw){
   if(m)out[id]={cycle:+m[1],week:+m[2],day:+m[3],date:day(d.date),skipped:!!d.skipped,kb:kbOf(d),press:num(d.press,0,999,0),abc:num(d.abc,0,999,0),pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),abcSec:num(d.abcSec,0,36000,null),difficulty:num(d.difficulty,1,10,null),reserve:["0","1-3","4+"].includes(d.reserve)?d.reserve:null,technique:d.technique!==false,pain:!!d.pain,notes:String(d.notes||"").slice(0,2000)};
   if(id==="profile"){const b=defaultProfile(),o={};
    for(const[k,v]of Object.entries(d.overrides||{})){if(/^c\d{1,2}-w[1-8]d[1-3]$/.test(k)&&v){const e={};if(pair(v.press))e.press=pair(v.press);if(pair(v.abc))e.abc=pair(v.abc);o[k]=e}}
-   out.profile={...b,coach:d.coach!==false,soundKind:SOUND_KINDS.includes(d.soundKind)?d.soundKind:"classic",vacOn:typeof d.vacOn==="boolean"?d.vacOn:undefined,view:/^[QFP]{1,3}$/.test(d.view)?d.view:"Q",vw:Object.fromEntries(Object.entries(d.vw&&typeof d.vw==="object"?d.vw:{}).filter(([a,b])=>/^[a-z0-9]{2,8}$/.test(a)&&/^[QFP]{1,3}$/.test(b))),lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,breathOff:d.breathOff===true,camSync:d.camSync!==false,extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),padelLog:(Array.isArray(d.padelLog)?d.padelLog:[]).filter(x=>typeof x==="number"&&Number.isFinite(x)&&x>0).slice(-400),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
+   out.profile={...b,coach:d.coach!==false,soundKind:SOUND_KINDS.includes(d.soundKind)?d.soundKind:"classic",vacOn:typeof d.vacOn==="boolean"?d.vacOn:undefined,view:/^[QFP]{1,3}$/.test(d.view)?d.view:"Q",vw:Object.fromEntries(Object.entries(d.vw&&typeof d.vw==="object"?d.vw:{}).filter(([a,b])=>/^[a-z0-9]{2,8}$/.test(a)&&/^[QFP]{1,3}$/.test(b))),lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,breathOff:d.breathOff===true,camSync:d.camSync!==false,name:typeof d.name==="string"?d.name.trim().slice(0,30):"",kit:Array.isArray(d.kit)?[...new Set(d.kit.filter(x=>LOADS.includes(x)))].sort((a,b)=>a-b):[],abfDays:Array.isArray(d.abfDays)&&d.abfDays.length===3&&new Set(d.abfDays).size===3&&d.abfDays.every(x=>Number.isInteger(x)&&x>=0&&x<=6)?d.abfDays:[],extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),padelLog:(Array.isArray(d.padelLog)?d.padelLog:[]).filter(x=>typeof x==="number"&&Number.isFinite(x)&&x>0).slice(-400),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
     restShort:num(d.restShort,5,600,30),restShort2:num(d.restShort2,5,600,num(d.restShort,5,600,30)),restMid:num(d.restMid,5,600,60),restLong:num(d.restLong,5,600,120),overrides:o,dismissed:{},
     goals:(Array.isArray(d.goals)?d.goals:[]).filter(g=>g&&METRICS[g.metric]&&isNum(g.value)).map((g,i)=>({id:"g"+i+Date.now(),metric:g.metric,value:g.value,due:g.due?day(g.due):null,from:num(g.from,0,9999,null)})),
     measures:(Array.isArray(d.measures)?d.measures:[]).filter(x=>x).map((x,i)=>({id:"m"+i+Date.now(),date:day(x.date),weight:num(x.weight,0,400,null),waist:num(x.waist,0,300,null),sleep:num(x.sleep,0,24,null),protein:num(x.protein,0,600,null),photo:!!x.photo}))};
@@ -6524,7 +6553,7 @@ document.addEventListener("click",e=>{
  if(act==="del-session"){const s=sess(w,d,c),go=()=>{put(sid(c,w,d),{deleted:true});forceRender()};if(s?.skipped){closeSheet();return go()}return ask("Supprimer ce résultat ?","La séance redeviendra à faire.","Supprimer",go)}
  if(act==="form-cancel"){const back=form?.fromRun;form=null;$("#form").innerHTML="";if(back&&run)startRun(run.week,run.day);return}
  if(act==="pick"){form.v[el.dataset.k]=JSON.parse(el.dataset.v);el.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===el));if(el.dataset.k==="kb")drawForm();return}
- if(act==="accept"){const a=advice().find(x=>x.key===el.dataset.key);if(a&&a.field==="deload"){P.pressLoad=Math.max(12,P.pressLoad-2);P.abcLoad=Math.max(12,P.abcLoad-2);P.dismissed[a.key]=1;saveProfile();forceRender();toast("Charges baissées d'un palier");return}if(a){P[a.field]=a.to;P.dismissed[a.key]=1;saveProfile();forceRender();toast("Réglage appliqué")}return}
+ if(act==="accept"){const a=advice().find(x=>x.key===el.dataset.key);if(a&&a.field==="deload"){P.pressLoad=stepDown(P.pressLoad)??P.pressLoad;P.abcLoad=stepDown(P.abcLoad)??P.abcLoad;P.dismissed[a.key]=1;saveProfile();forceRender();toast("Charges baissées d'un palier");return}if(a){P[a.field]=a.to;P.dismissed[a.key]=1;saveProfile();forceRender();toast("Réglage appliqué")}return}
  if(act==="dismiss"){P.dismissed[el.dataset.key]=1;saveProfile();return forceRender()}
  if(act==="del-goal"){P.goals=P.goals.filter(g=>g.id!==el.dataset.id);saveProfile();return forceRender()}
  if(act==="del-measure")return ask("Supprimer cette mesure ?","Elle disparaîtra des graphiques.","Supprimer",()=>{P.measures=P.measures.filter(m=>m.id!==el.dataset.id);saveProfile();forceRender()});
@@ -6574,8 +6603,9 @@ document.addEventListener("change",e=>{
  else if(k==="soundKind"){if(!SOUND_KINDS.includes(v))return}
  else if(k==="view"){if(!["Q","F","P"].includes(v))return}
  else if(k==="pressSets")v=parseSets(v);
+ else if(k==="name")v=String(v).trim().slice(0,30);
  else if(k!=="spacing"){v=toNum(v);if(v==null)return toast("Saisis un nombre.");if(k.startsWith("rest"))v=clamp(Math.round(v),5,600);if(LIMITS[k])v=clamp(Math.round(v),...LIMITS[k])}
- P[k]=v;saveProfile();tint();if(k==="breathOff")document.documentElement.classList.toggle("nobreath",v===true);if(k==="kbCount"||k==="view"||k==="pressSets"||k==="extras"||k==="bench"||k==="quotes"||LIMITS[k]){const y=window.scrollY;forceRender();window.scrollTo(0,y)}toast("Réglage enregistré");
+ P[k]=v;saveProfile();tint();if(k==="breathOff")document.documentElement.classList.toggle("nobreath",v===true);if(k==="kbCount"||k==="name"||k==="view"||k==="pressSets"||k==="extras"||k==="bench"||k==="quotes"||LIMITS[k]){const y=window.scrollY;forceRender();window.scrollTo(0,y)}toast("Réglage enregistré");
 });
 document.addEventListener("submit",e=>{
  e.preventDefault();const id=e.target.id;
@@ -6784,7 +6814,7 @@ setTimeout(camReturn,800);
 
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details.setgrp"))SETOPEN[d.id.slice(2)]=d.open},true);
 
-/* ---------- Accueil du premier lancement : présentation, puis 3 questions ---------- */
+/* ---------- Accueil du premier lancement : prénom, matériel, jours, charge, présentation de l'ABF ---------- */
 function welcomeShow(force){
  try{
   if(!force){
@@ -6792,32 +6822,54 @@ function welcomeShow(force){
    const fresh=!done().length&&!measuresSorted().length&&!Object.keys(healthDays()).length&&!libSessions("force").length;
    if(!fresh){localStorage.setItem("armor-welcome","1");return}
   }
-  const nextMon=()=>{const w=parseDay(today()).getDay();return addDays(today(),(8-w)%7)};
-  const st={step:0,kb:P.kbCount===1?1:2,sp:P.spacing==="lms"?"lms":"lmv",start:force?P.startDate:nextMon(),load:LOADS.includes(P.pressLoad)?P.pressLoad:12};
+  const firstOn=days=>{let t=today();for(let i=0;i<7;i++){if(days.includes(parseDay(t).getDay()))return t;t=addDays(t,1)}return today()};
+  const st={step:0,name:force?(P.name||""):"Yohanguas",kb:P.kbCount===1?1:2,kit:force?[...(kitSorted()||[])]:[],days:force&&abfDaysOk()?P.abfDays.slice():[],load:null};
   const d=document.createElement("div");d.id="welcome";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Bienvenue");
   const opt=(on,attr,t,sub)=>`<button type="button" class="wl-opt" aria-pressed="${on}" ${attr}><b>${t}</b>${sub?`<span>${sub}</span>`:""}</button>`;
-  const prog=n=>`<div class="wl-prog" role="img" aria-label="Étape ${n} sur 3">${[1,2,3].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</div>`;
+  const N=5,prog=n=>`<div class="wl-prog" role="img" aria-label="Étape ${n} sur ${N}">${Array.from({length:N},(_,i)=>`<i class="${i+1<=n?"on":""}"></i>`).join("")}</div>`;
+  const nav=(txt,back=true)=>`<div class="wl-nav">${back?'<button class="btn" data-w="back">Retour</button>':"<span></span>"}<button class="btn primary big" data-w="next">${txt}</button></div>`;
   const done_=()=>{try{localStorage.setItem("armor-welcome","1")}catch{}d.remove()};
+  const dayChips=()=>`<div class="wl-days">${FDAYS.map(([n,l])=>`<button type="button" class="wl-opt sm" aria-pressed="${st.days.includes(n)}" data-w="day" data-v="${n}"><b>${l}</b></button>`).join("")}</div>`;
+  const kitChips=()=>`<div class="wl-loads k5">${LOADS.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.kit.includes(k)}" data-w="kit" data-v="${k}"><b>${k}</b></button>`).join("")}</div>`;
+  const daysInfo=()=>{if(st.days.length!==3)return `${st.days.length} jour${st.days.length>1?"s":""} choisi${st.days.length>1?"s":""} sur 3.`;
+   const s=[...st.days].sort((x,y)=>x-y),adj=s.some((x,i)=>{const y=s[(i+1)%3];return (y-x+7)%7===1});
+   return `Première séance : ${fmtDay(firstOn(st.days),true)}.`+(adj?" Deux de tes jours se suivent : un jour de repos entre chaque séance donne de meilleurs résultats.":"")};
+  const fig=k=>`<div class="wl-fig">${scene(k)}</div>`;
   const draw=()=>{
    let h="";
-   if(st.step===0)h=`<img src="${LOGO_SRC}" alt="" class="wl-logo"><h1 tabindex="-1">KUIRASS<small>KETTLEBELL TRAINING</small></h1><p class="wl-sub">Ton programme de force, ta souplesse et ton padel, au même endroit.</p><ul class="wl-list"><li><b>Force</b><span>Séances guidées, charges et répétitions suivies</span></li><li><b>Souplesse</b><span>Étirements et mobilité de 5 à 30 minutes</span></li><li><b>Padel</b><span>Échauffement avant de jouer, bilan sommeil et poids</span></li></ul><button class="btn primary big" data-w="next">${force?"Fermer":"Commencer"}</button>`;
-   else if(st.step===1)h=`${prog(1)}<h2 tabindex="-1">Combien de kettlebells as-tu ?</h2><p class="wl-sub">Le programme s'adapte. Tu pourras changer dans Réglages.</p><div class="wl-opts">${opt(st.kb===2,'data-w="kb" data-v="2"',"2 kettlebells","Le programme du livre")}${opt(st.kb===1,'data-w="kb" data-v="1"',"1 kettlebell","Version adaptée, mêmes volumes")}</div><div class="wl-nav"><button class="btn" data-w="back">Retour</button><button class="btn primary big" data-w="next">Suivant</button></div>`;
-   else if(st.step===2)h=`${prog(2)}<h2 tabindex="-1">Quand t'entraînes-tu ?</h2><p class="wl-sub">Trois séances ABF par semaine, avec un jour de repos entre chaque.</p><div class="wl-opts">${opt(st.sp==="lmv",'data-w="sp" data-v="lmv"',"Jours 1, 3 et 5","Par exemple lundi, mercredi, vendredi")}${opt(st.sp==="lms",'data-w="sp" data-v="lms"',"Jours 1, 3 et 6","Par exemple lundi, mercredi, samedi")}</div><label class="wl-field">Première séance<input type="date" id="wl-date" value="${esc(st.start)}"></label><div class="wl-nav"><button class="btn" data-w="back">Retour</button><button class="btn primary big" data-w="next">Suivant</button></div>`;
-   else h=`${prog(3)}<h2 tabindex="-1">Quelle charge pour commencer ?</h2><p class="wl-sub">Choisis une charge qui te laisse de la marge. Le carnet te dira quand monter.</p><div class="wl-loads">${LOADS.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.load===k}" data-w="load" data-v="${k}"><b>${k} kg</b></button>`).join("")}</div><p class="wl-sub" id="wl-sum">${kbTxt(st.load,st.kb)} pour le press et l'ABC.</p><div class="wl-nav"><button class="btn" data-w="back">Retour</button><button class="btn primary big" data-w="next">Lancer mon programme</button></div>`;
+   if(st.step===0)h=`<div class="wl-fig big">${scene("J")}</div><h1 tabindex="-1">KUIRASS<small>KETTLEBELL TRAINING</small></h1><p class="wl-sub">${force?"Ton programme de force, ta souplesse et ton padel, au même endroit.":"Un programme de kettlebell sur 8 semaines, guidé séance après séance. Quatre questions, puis on y va."}</p><ul class="wl-list"><li><b>Force</b><span>Le programme ABF : séances guidées, charges et répétitions suivies</span></li><li><b>Souplesse</b><span>Étirements et mobilité de 5 à 30 minutes</span></li><li><b>Padel</b><span>Échauffement avant de jouer, bilan sommeil et poids</span></li></ul><button class="btn primary big" data-w="next">${force?"Revoir la présentation":"Commencer"}</button>${force?'<button class="btn" data-w="close">Fermer</button>':""}`;
+   else if(st.step===1)h=`${prog(1)}${fig("G7")}<h2 tabindex="-1">Comment t'appelles-tu ?</h2><p class="wl-sub">Juste ton prénom, pour que le carnet te parle à toi.</p><label class="wl-field">Prénom<input id="wl-name" maxlength="30" autocomplete="given-name" value="${esc(st.name)}" placeholder="Ton prénom"></label>${nav("Suivant")}`;
+   else if(st.step===2)h=`${prog(2)}${fig(st.kb===1?"P1":"S7")}<h2 tabindex="-1">Ton matériel</h2><p class="wl-sub">Combien de kettlebells identiques utilises-tu en même temps ?</p><div class="wl-opts">${opt(st.kb===2,'data-w="kb" data-v="2"',"2 kettlebells","Le programme du livre")}${opt(st.kb===1,'data-w="kb" data-v="1"',"1 kettlebell","Version adaptée, mêmes volumes")}</div><p class="wl-sub">Touche toutes les tailles que tu possèdes, en kg.</p>${kitChips()}<p class="wl-sub" id="wl-sum">${st.kit.length?`Tu possèdes : ${st.kit.join(", ")} kg.`:"Choisis au moins une taille."}</p>${nav("Suivant")}`;
+   else if(st.step===3)h=`${prog(3)}${fig("G")}<h2 tabindex="-1">Tes 3 jours d'entraînement</h2><p class="wl-sub">Touche 3 jours de la semaine. Idéalement avec un jour de repos entre deux séances.</p>${dayChips()}<p class="wl-sub" id="wl-sum">${daysInfo()}</p>${nav("Suivant")}`;
+   else if(st.step===4){const ks=st.kit.length?st.kit:LOADS_STD;if(st.load==null||!ks.includes(st.load))st.load=ks.includes(16)?16:ks[Math.floor((ks.length-1)/2)];
+    h=`${prog(4)}${fig("P17")}<h2 tabindex="-1">Quelle charge pour commencer ?</h2><p class="wl-sub">Parmi tes kettlebells, prends celle qui te laisse de la marge. Le carnet te dira quand monter.</p><div class="wl-loads k5">${ks.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.load===k}" data-w="load" data-v="${k}"><b>${k}</b></button>`).join("")}</div><p class="wl-sub" id="wl-sum">${kbTxt(st.load,st.kb)} pour le press et l'ABC.</p>${nav("Suivant")}`}
+   else h=`${prog(5)}${fig("E")}<h2 tabindex="-1">Le programme ABF en bref</h2><ul class="wl-list"><li><b>3 séances par semaine</b><span>Sur 8 semaines. Chaque séance : clean, press et front squats. Un jour de repos au moins entre deux.</span></li><li><b>Le rythme</b><span>Semaines 1 et 2 pour trouver tes marques, 3 à 6 pour monter en volume, 7 et 8 pour tes objectifs.</span></li><li><b>Le carnet te guide</b><span>Il propose la charge et te dit quand monter ou redescendre.</span></li><li><b>Relire et apprendre</b><span>Onglet Plan, « Plan ABF » : tout le programme, pas à pas. Onglet Plan, « Guide » : un dossier par mouvement, avec image et conseils.</span></li></ul><p class="wl-sub small">Si une douleur apparaît pendant un mouvement, arrête-toi. Ce carnet ne remplace pas l'avis d'un médecin.</p>${nav(force?"Fermer":"Lancer mon programme",!force&&true)}${force?"":`<button class="btn" data-w="guide">Lancer et voir le Guide</button>`}`;
    d.innerHTML=`<div class="wl-in">${h}</div>`;
    d.querySelector("h1,h2")?.focus({preventScroll:true});d.scrollTop=0;
   };
+  const sum=t=>{const e=d.querySelector("#wl-sum");if(e)e.textContent=t};
+  const finish=to=>{
+   P.name=st.name;P.kit=[...st.kit].sort((a,b)=>a-b);P.kbCount=st.kb;P.abfDays=st.days.slice();P.startDate=firstOn(st.days);P.shifts=[];P.pressLoad=P.abcLoad=st.load;
+   P.off={...(P.off||{}),force:true};P.extras=false;
+   saveProfile();tint();done_();forceRender();location.hash=to;toast(P.name?`C'est parti, ${P.name}`:"Programme prêt");
+  };
+  d.addEventListener("input",e=>{if(e.target.id==="wl-name")st.name=e.target.value.trim().slice(0,30)});
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="wl-name"){e.preventDefault();d.querySelector('[data-w="next"]')?.click()}});
   d.addEventListener("click",e=>{
    const b=e.target.closest("[data-w]");if(!b)return;const w=b.dataset.w,v=b.dataset.v;
    if(w==="kb"){st.kb=+v;draw();return}
-   if(w==="sp"){st.sp=v;const dt=d.querySelector("#wl-date");if(dt&&/^\d{4}-\d{2}-\d{2}$/.test(dt.value))st.start=dt.value;draw();return}
-   if(w==="load"){st.load=+v;d.querySelectorAll(".wl-loads .wl-opt").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===st.load)));d.querySelector("#wl-sum").textContent=`${kbTxt(st.load,st.kb)} pour le press et l'ABC.`;return}
-   if(w==="back"){st.step=Math.max(0,st.step-1);draw();return}
+   if(w==="kit"){const k=+v;st.kit=st.kit.includes(k)?st.kit.filter(x=>x!==k):[...st.kit,k].sort((x,y)=>x-y);b.setAttribute("aria-pressed",String(st.kit.includes(k)));sum(st.kit.length?`Tu possèdes : ${st.kit.join(", ")} kg.`:"Choisis au moins une taille.");return}
+   if(w==="day"){const n=+v;if(st.days.includes(n))st.days=st.days.filter(x=>x!==n);else if(st.days.length<3)st.days=[...st.days,n];else return toast("3 jours exactement : retire-en un d'abord.");d.querySelectorAll(".wl-days .wl-opt").forEach(x=>x.setAttribute("aria-pressed",String(st.days.includes(+x.dataset.v))));sum(daysInfo());return}
+   if(w==="load"){st.load=+v;d.querySelectorAll(".wl-loads .wl-opt").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===st.load)));sum(`${kbTxt(st.load,st.kb)} pour le press et l'ABC.`);return}
+   if(w==="close")return done_();
+   if(w==="back"){st.step=Math.max(0,st.step-1);if(force&&st.step===4)st.step=0;draw();return}
+   if(w==="guide")return finish("#guide");
    if(w==="next"){
-    if(force&&st.step===0)return done_();
-    const dt=d.querySelector("#wl-date");if(dt&&/^\d{4}-\d{2}-\d{2}$/.test(dt.value))st.start=dt.value;
-    if(st.step<3){st.step++;draw();return}
-    P.kbCount=st.kb;P.spacing=st.sp;if(st.start!==P.startDate){P.startDate=st.start;P.shifts=[]}P.pressLoad=P.abcLoad=st.load;saveProfile();tint();done_();forceRender();location.hash="#seance";toast("Programme prêt");
+    if(force){if(st.step===0){st.step=5;draw();return}return done_()}
+    if(st.step===2&&!st.kit.length)return toast("Choisis au moins une kettlebell.");
+    if(st.step===3&&st.days.length!==3)return toast("Choisis 3 jours.");
+    if(st.step<5){st.step++;draw();return}
+    finish("#seance");
    }
   });
   document.body.appendChild(d);draw();
