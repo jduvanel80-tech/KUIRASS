@@ -1357,6 +1357,18 @@ ul.moves li.ex:focus-visible{outline:2px solid #FF5300;outline-offset:3px;border
 .wl-fig.big img{height:172px}
 @media(max-height:760px){.wl-fig img{height:96px}.wl-fig.big img{height:130px}}
 #welcome{align-items:flex-start!important}.wl-in{margin:auto}
+.parch{display:flex;flex-direction:column}
+.rol{height:14px;background:#E3D2A8;border:1px solid #CDB985;border-radius:7px;margin:0 -6px}
+.pap{background:#F7F0DE;border-left:1px solid #DCCDA6;border-right:1px solid #DCCDA6;margin:0 4px;padding:16px 18px;min-height:270px;display:flex;flex-direction:column;gap:8px;color:#3A2E1C}
+.pap h2{color:#3A2E1C;font-size:22px;line-height:1.2;margin:0}
+.pno{font-size:12px;color:#8A7648}
+.pt{font-size:16px;line-height:1.5;color:#5B4A2C;margin:0}
+.pl{display:flex;gap:12px;align-items:baseline;font-size:17px;padding:9px 0;border-top:1px dashed #D5C698}
+.pl b{font-weight:600;color:#FF5300;min-width:62px}
+.pn{display:flex;gap:14px;align-items:baseline;font-size:18px}.pb{font-size:46px;font-weight:700;color:#FF5300;line-height:1;min-width:34px}
+.pill{display:inline-block;background:#FF5300;color:#fff;border-radius:6px;padding:2px 8px;font-size:14px}.pill.o{background:transparent;color:#5B4A2C;border:1px solid #BFAE80}
+.pdays{display:flex;gap:6px}.pdays i{flex:1;height:30px;border-radius:6px;border:1.5px dashed #BFAE80}.pdays i.on{background:#FF5300;border:0}
+.pdots{display:flex;gap:6px;justify-content:center}.pdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.pdots i.on{background:#FF5300}
 
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -1412,7 +1424,7 @@ const kbTxt=(kg,n)=>`${n===1?1:2} × ${kg} kg`;
 
 /* ---------- state ---------- */
 const nextMonday=()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return iso(d)};
-const defaultProfile=()=>({startDate:"2026-11-30",spacing:"lmv",pressLoad:12,abcLoad:12,cycle:1,interval:60,sound:true,coach:true,soundKind:"classic",view:"Q",bigTouch:false,breathOff:false,camSync:true,name:"",kit:[],abfDays:[],kbCount:2,auto:true,warmup:true,extras:true,bench:true,pullMax:14,gap:5,swap:5,quotes:true,myQuotes:[],repSec:4,setupSec:10,blockRest:90,
+const defaultProfile=()=>({startDate:"2026-11-30",spacing:"lmv",pressLoad:12,abcLoad:12,cycle:1,interval:60,sound:true,coach:true,soundKind:"classic",view:"Q",bigTouch:false,breathOff:false,camSync:true,name:"",level:"",kit:[],abfDays:[],kbCount:2,auto:true,warmup:true,extras:true,bench:true,pullMax:14,gap:5,swap:5,quotes:true,myQuotes:[],repSec:4,setupSec:10,blockRest:90,
  restShort:30,restMid:60,restLong:120,heavy:false,pressSets:[],padelOff:[],padelLog:[],forceDays:[2,4,6],overrides:{},goals:[],plans:[],progs:[],off:{},vacs:[],measures:[],dismissed:{},updatedAt:0});
 let docs={};           // id -> document (profile, c1-w1d1, …)
 let P=defaultProfile();
@@ -2547,7 +2559,7 @@ function viewMore(){
  <p class="small muted">Programme : Dan John, The Armor Building Formula (2024). Les conseils de charge, les ajustements et les durées de repos sont des repères ajoutés.</p>
  <p class="center-text"><button class="btn link" data-act="x-welcome">Revoir l'accueil</button></p></section>
  </div></details>
- <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 179</span></div></div>`;
+ <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 181</span></div></div>`;
 }
 
 function viewGuide(){
@@ -6481,7 +6493,7 @@ function cleanBackup(raw){
   if(m)out[id]={cycle:+m[1],week:+m[2],day:+m[3],date:day(d.date),skipped:!!d.skipped,kb:kbOf(d),press:num(d.press,0,999,0),abc:num(d.abc,0,999,0),pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),abcSec:num(d.abcSec,0,36000,null),difficulty:num(d.difficulty,1,10,null),reserve:["0","1-3","4+"].includes(d.reserve)?d.reserve:null,technique:d.technique!==false,pain:!!d.pain,notes:String(d.notes||"").slice(0,2000)};
   if(id==="profile"){const b=defaultProfile(),o={};
    for(const[k,v]of Object.entries(d.overrides||{})){if(/^c\d{1,2}-w[1-8]d[1-3]$/.test(k)&&v){const e={};if(pair(v.press))e.press=pair(v.press);if(pair(v.abc))e.abc=pair(v.abc);o[k]=e}}
-   out.profile={...b,coach:d.coach!==false,soundKind:SOUND_KINDS.includes(d.soundKind)?d.soundKind:"classic",vacOn:typeof d.vacOn==="boolean"?d.vacOn:undefined,view:/^[QFP]{1,3}$/.test(d.view)?d.view:"Q",vw:Object.fromEntries(Object.entries(d.vw&&typeof d.vw==="object"?d.vw:{}).filter(([a,b])=>/^[a-z0-9]{2,8}$/.test(a)&&/^[QFP]{1,3}$/.test(b))),lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,breathOff:d.breathOff===true,camSync:d.camSync!==false,name:typeof d.name==="string"?d.name.trim().slice(0,30):"",kit:Array.isArray(d.kit)?[...new Set(d.kit.filter(x=>LOADS.includes(x)))].sort((a,b)=>a-b):[],abfDays:Array.isArray(d.abfDays)&&d.abfDays.length===3&&new Set(d.abfDays).size===3&&d.abfDays.every(x=>Number.isInteger(x)&&x>=0&&x<=6)?d.abfDays:[],extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),padelLog:(Array.isArray(d.padelLog)?d.padelLog:[]).filter(x=>typeof x==="number"&&Number.isFinite(x)&&x>0).slice(-400),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
+   out.profile={...b,coach:d.coach!==false,soundKind:SOUND_KINDS.includes(d.soundKind)?d.soundKind:"classic",vacOn:typeof d.vacOn==="boolean"?d.vacOn:undefined,view:/^[QFP]{1,3}$/.test(d.view)?d.view:"Q",vw:Object.fromEntries(Object.entries(d.vw&&typeof d.vw==="object"?d.vw:{}).filter(([a,b])=>/^[a-z0-9]{2,8}$/.test(a)&&/^[QFP]{1,3}$/.test(b))),lib:cleanLibCfg(d.lib),auto:d.auto!==false,warmup:d.warmup!==false,bigTouch:d.bigTouch===true,breathOff:d.breathOff===true,camSync:d.camSync!==false,name:typeof d.name==="string"?d.name.trim().slice(0,30):"",level:["deb","conf"].includes(d.level)?d.level:"",kit:Array.isArray(d.kit)?[...new Set(d.kit.filter(x=>LOADS.includes(x)))].sort((a,b)=>a-b):[],abfDays:Array.isArray(d.abfDays)&&d.abfDays.length===3&&new Set(d.abfDays).size===3&&d.abfDays.every(x=>Number.isInteger(x)&&x>=0&&x<=6)?d.abfDays:[],extras:d.extras!==false,bench:d.bench!==false,pullMax:Math.round(num(d.pullMax,0,60,14)),gap:Math.round(num(d.gap,0,30,5)),swap:Math.round(num(d.swap,0,30,5)),pressSets:parseSets(d.pressSets),padelOff:cleanPadelOff(d.padelOff),padelLog:(Array.isArray(d.padelLog)?d.padelLog:[]).filter(x=>typeof x==="number"&&Number.isFinite(x)&&x>0).slice(-400),forceDays:cleanFDays(d.forceDays),plans:cleanPlans(d.plans),vacs:cleanVacs(d.vacs),progs:cleanProgs(d.progs),off:{abf:d.off?.abf===true,force:d.off?.force===true},askedDay:/^\d{4}-\d{2}-\d{2}$/.test(d.askedDay)?d.askedDay:"",shifts:(Array.isArray(d.shifts)?d.shifts:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(-60),quotes:d.quotes!==false,myQuotes:cleanQuotes(d.myQuotes),wodGear:cleanGear(d.wodGear),wodDur:[15,20,30].includes(d.wodDur)?d.wodDur:20,wodArms:d.wodArms!==false,wodCare:Object.keys(WCARE).filter(k=>Array.isArray(d.wodCare)&&d.wodCare.includes(k)),wodKg:Object.fromEntries(Object.keys(WFAM).filter(f=>LOADS.includes(d.wodKg?.[f])).map(f=>[f,d.wodKg[f]])),repSec:num(d.repSec,1,30,4),setupSec:num(d.setupSec,0,120,10),blockRest:num(d.blockRest,10,600,90),kbCount:d.kbCount===1?1:2,startDate:day(d.startDate),spacing:d.spacing==="lms"?"lms":"lmv",pressLoad:load(d.pressLoad),abcLoad:load(d.abcLoad),cycle:num(d.cycle,1,99,1),interval:[0,60,75,90].includes(d.interval)?d.interval:60,sound:d.sound!==false,heavy:d.heavy===true,
     restShort:num(d.restShort,5,600,30),restShort2:num(d.restShort2,5,600,num(d.restShort,5,600,30)),restMid:num(d.restMid,5,600,60),restLong:num(d.restLong,5,600,120),overrides:o,dismissed:{},
     goals:(Array.isArray(d.goals)?d.goals:[]).filter(g=>g&&METRICS[g.metric]&&isNum(g.value)).map((g,i)=>({id:"g"+i+Date.now(),metric:g.metric,value:g.value,due:g.due?day(g.due):null,from:num(g.from,0,9999,null)})),
     measures:(Array.isArray(d.measures)?d.measures:[]).filter(x=>x).map((x,i)=>({id:"m"+i+Date.now(),date:day(x.date),weight:num(x.weight,0,400,null),waist:num(x.waist,0,300,null),sleep:num(x.sleep,0,24,null),protein:num(x.protein,0,600,null),photo:!!x.photo}))};
@@ -6823,10 +6835,10 @@ function welcomeShow(force){
    if(!fresh){localStorage.setItem("armor-welcome","1");return}
   }
   const firstOn=days=>{let t=today();for(let i=0;i<7;i++){if(days.includes(parseDay(t).getDay()))return t;t=addDays(t,1)}return today()};
-  const st={step:0,name:force?(P.name||""):"Yohanguas",kb:P.kbCount===1?1:2,kit:force?[...(kitSorted()||[])]:[],days:force&&abfDaysOk()?P.abfDays.slice():[],load:null};
+  const st={step:0,name:force?(P.name||""):"Yohanguas",kb:P.kbCount===1?1:2,pg:0,level:force?(P.level||""):"",kit:force?[...(kitSorted()||[])]:[],days:force&&abfDaysOk()?P.abfDays.slice():[],load:null};
   const d=document.createElement("div");d.id="welcome";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Bienvenue");
   const opt=(on,attr,t,sub)=>`<button type="button" class="wl-opt" aria-pressed="${on}" ${attr}><b>${t}</b>${sub?`<span>${sub}</span>`:""}</button>`;
-  const N=5,prog=n=>`<div class="wl-prog" role="img" aria-label="Étape ${n} sur ${N}">${Array.from({length:N},(_,i)=>`<i class="${i+1<=n?"on":""}"></i>`).join("")}</div>`;
+  const N=6,prog=n=>`<div class="wl-prog" role="img" aria-label="Étape ${n} sur ${N}">${Array.from({length:N},(_,i)=>`<i class="${i+1<=n?"on":""}"></i>`).join("")}</div>`;
   const nav=(txt,back=true)=>`<div class="wl-nav">${back?'<button class="btn" data-w="back">Retour</button>':"<span></span>"}<button class="btn primary big" data-w="next">${txt}</button></div>`;
   const done_=()=>{try{localStorage.setItem("armor-welcome","1")}catch{}d.remove()};
   const dayChips=()=>`<div class="wl-days">${FDAYS.map(([n,l])=>`<button type="button" class="wl-opt sm" aria-pressed="${st.days.includes(n)}" data-w="day" data-v="${n}"><b>${l}</b></button>`).join("")}</div>`;
@@ -6841,15 +6853,29 @@ function welcomeShow(force){
    else if(st.step===1)h=`${prog(1)}${fig("G7")}<h2 tabindex="-1">Comment t'appelles-tu ?</h2><p class="wl-sub">Juste ton prénom, pour que le carnet te parle à toi.</p><label class="wl-field">Prénom<input id="wl-name" maxlength="30" autocomplete="given-name" value="${esc(st.name)}" placeholder="Ton prénom"></label>${nav("Suivant")}`;
    else if(st.step===2)h=`${prog(2)}${fig(st.kb===1?"P1":"S7")}<h2 tabindex="-1">Ton matériel</h2><p class="wl-sub">Combien de kettlebells identiques utilises-tu en même temps ?</p><div class="wl-opts">${opt(st.kb===2,'data-w="kb" data-v="2"',"2 kettlebells","Le programme du livre")}${opt(st.kb===1,'data-w="kb" data-v="1"',"1 kettlebell","Version adaptée, mêmes volumes")}</div><p class="wl-sub">Touche toutes les tailles que tu possèdes, en kg.</p>${kitChips()}<p class="wl-sub" id="wl-sum">${st.kit.length?`Tu possèdes : ${st.kit.join(", ")} kg.`:"Choisis au moins une taille."}</p>${nav("Suivant")}`;
    else if(st.step===3)h=`${prog(3)}${fig("G")}<h2 tabindex="-1">Tes 3 jours d'entraînement</h2><p class="wl-sub">Touche 3 jours de la semaine. Idéalement avec un jour de repos entre deux séances.</p>${dayChips()}<p class="wl-sub" id="wl-sum">${daysInfo()}</p>${nav("Suivant")}`;
-   else if(st.step===4){const ks=st.kit.length?st.kit:LOADS_STD;if(st.load==null||!ks.includes(st.load))st.load=ks.includes(16)?16:ks[Math.floor((ks.length-1)/2)];
-    h=`${prog(4)}${fig("P17")}<h2 tabindex="-1">Quelle charge pour commencer ?</h2><p class="wl-sub">Parmi tes kettlebells, prends celle qui te laisse de la marge. Le carnet te dira quand monter.</p><div class="wl-loads k5">${ks.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.load===k}" data-w="load" data-v="${k}"><b>${k}</b></button>`).join("")}</div><p class="wl-sub" id="wl-sum">${kbTxt(st.load,st.kb)} pour le press et l'ABC.</p>${nav("Suivant")}`}
-   else h=`${prog(5)}${fig("E")}<h2 tabindex="-1">Le programme ABF en bref</h2><ul class="wl-list"><li><b>3 séances par semaine</b><span>Sur 8 semaines. Chaque séance : clean, press et front squats. Un jour de repos au moins entre deux.</span></li><li><b>Le rythme</b><span>Semaines 1 et 2 pour trouver tes marques, 3 à 6 pour monter en volume, 7 et 8 pour tes objectifs.</span></li><li><b>Le carnet te guide</b><span>Il propose la charge et te dit quand monter ou redescendre.</span></li><li><b>Relire et apprendre</b><span>Onglet Plan, « Plan ABF » : tout le programme, pas à pas. Onglet Plan, « Guide » : un dossier par mouvement, avec image et conseils.</span></li></ul><p class="wl-sub small">Si une douleur apparaît pendant un mouvement, arrête-toi. Ce carnet ne remplace pas l'avis d'un médecin.</p>${nav(force?"Fermer":"Lancer mon programme",!force&&true)}${force?"":`<button class="btn" data-w="guide">Lancer et voir le Guide</button>`}`;
+   else if(st.step===4)h=`${prog(4)}${fig("P4")}<h2 tabindex="-1">Ton niveau ?</h2><p class="wl-sub">Le programme est le même. Pour un débutant, le carnet insiste sur le départ léger.</p><div class="wl-opts">${opt(st.level==="deb",'data-w="lvl" data-v="deb"',"Je débute","Peu ou pas de kettlebell")}${opt(st.level==="conf",'data-w="lvl" data-v="conf"',"J'ai déjà pratiqué","Je connais clean, press et squat")}</div>${nav("Suivant")}`;
+   else if(st.step===5){const ks=st.kit.length?st.kit:LOADS_STD;if(st.load==null||!ks.includes(st.load))st.load=st.level==="deb"?ks[0]:ks.includes(16)?16:ks[Math.floor((ks.length-1)/2)];
+    h=`${prog(5)}${fig("P17")}<h2 tabindex="-1">Quelle charge pour commencer ?</h2><p class="wl-sub">${st.level==="deb"?"Prends la plus légère. Commencer léger est plus efficace : tu soignes le geste, tu progresses plus vite et tu évites la blessure. Le carnet te dira quand monter.":"Parmi tes kettlebells, prends celle avec laquelle tu pousses 10 reps sans effort. Le carnet te dira quand monter."}</p><div class="wl-loads k5">${ks.map(k=>`<button type="button" class="wl-opt sm" aria-pressed="${st.load===k}" data-w="load" data-v="${k}"><b>${k}</b></button>`).join("")}</div><p class="wl-sub" id="wl-sum">${kbTxt(st.load,st.kb)} pour le press et l'ABC.</p>${nav("Suivant")}`}
+   else{const deb=st.level==="deb",L=(a,b)=>`<div class="pl"><b>${a}</b><span>${b}</span></div>`,pill=(t,o)=>`<span class="pill${o?" o":""}">${t}</span>`;
+    const PG=[
+     ["L'ABF en trois chiffres",`<div class="pn"><span class="pb">3</span><span>séances par semaine</span></div><div class="pn"><span class="pb">3</span><span>mouvements</span></div><div class="pn"><span class="pb">8</span><span>semaines</span></div>`],
+     ["Les trois mouvements",`${L("Clean","du sol à l'épaule")}${L("Press","au-dessus de la tête")}${L("Front squat","accroupi, kettlebell devant")}<p class="pt">Un tour d'ABC : 2 cleans, 1 press, 3 front squats.</p>`],
+     ...(deb?[["Commence léger",`<p class="pt">Une charge légère te laisse soigner le geste. C'est plus efficace pour commencer : tu progresses plus vite et tu évites la blessure.</p>${L("Semaines 1-2","le rodage est fait pour ça")}<p class="pt">Le carnet te dira quand passer à la taille au-dessus. Rien ne presse.</p>`]]:[]),
+     ["Le press, en séries courtes",`<p class="pt">Tu pousses la kettlebell au-dessus de ta tête, par petites séries : 2, 3, 5, puis 10 reps. Tu recommences jusqu'au total du jour.</p>${L("Exemple","20 reps au total")}<p class="pt">L'app compte les séries et lance les repos.</p>`],
+     ["L'ABC, sans poser la kettlebell",`<p class="pt">Un tour : 2 cleans, 1 press, 3 front squats, d'une traite. Environ un tour par minute.</p>${L("Exemple","5 tours au total")}<p class="pt">Le but : enchaîner proprement, sans lâcher.</p>`],
+     ["Pourquoi on alterne",`${L("Jour ABC","tout le corps, en enchaînement")}${L("Jour press","les épaules, en séries courtes")}<p class="pt">Un seul but par jour, et le corps récupère entre les deux.</p>`],
+     ["Ta semaine",`${L("S1-2",`${pill("Press")} puis ${pill("ABC",1)} à chaque séance`)}${L("S3-8",`un jour ${pill("Press")}, un jour ${pill("ABC",1)}, ça alterne`)}<p class="pt">L'app te dit toujours quel jour c'est.</p>`],
+     ["Les 8 semaines",`${L("1-2","Rodage : on trouve ses marques")}${L("3-6","Le volume monte")}${L("7-8","Objectifs : on donne tout")}`],
+     ["Le repos compte",`<div class="pdays"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></div><p class="pt">Un jour de repos au moins entre deux séances. Les muscles poussent pendant que tu dors.</p><p class="pt">Le carnet propose la charge, et te dit quand monter ou redescendre.</p>`],
+     ["Pour relire plus tard",`${L("Plan","Plan ABF : tout, pas à pas")}${L("Plan","Guide : un dossier par mouvement")}<p class="pt">Si une douleur apparaît, arrête-toi. Le carnet ne remplace pas un médecin.</p>`]];
+    const n=PG.length;if(st.pg>n-1)st.pg=n-1;const p=PG[st.pg],last=st.pg===n-1;
+    h=`${fig("E")}<div class="parch"><div class="rol"></div><div class="pap"><span class="pno">${st.pg+1} sur ${n}${st.pg===0?" · glisse pour avancer":""}</span><h2 tabindex="-1">${p[0]}</h2>${p[1]}</div><div class="rol"></div></div><div class="pdots" role="img" aria-label="Parchemin ${st.pg+1} sur ${n}">${PG.map((_,k)=>`<i class="${k===st.pg?"on":""}"></i>`).join("")}</div>${nav(last?(force?"Fermer":"Lancer mon programme"):"Suivant")}${last&&!force?`<button class="btn" data-w="guide">Lancer et voir le Guide</button>`:""}`}
    d.innerHTML=`<div class="wl-in">${h}</div>`;
    d.querySelector("h1,h2")?.focus({preventScroll:true});d.scrollTop=0;
   };
   const sum=t=>{const e=d.querySelector("#wl-sum");if(e)e.textContent=t};
   const finish=to=>{
-   P.name=st.name;P.kit=[...st.kit].sort((a,b)=>a-b);P.kbCount=st.kb;P.abfDays=st.days.slice();P.startDate=firstOn(st.days);P.shifts=[];P.pressLoad=P.abcLoad=st.load;
+   P.name=st.name;P.kit=[...st.kit].sort((a,b)=>a-b);P.kbCount=st.kb;P.abfDays=st.days.slice();P.startDate=firstOn(st.days);P.shifts=[];P.pressLoad=P.abcLoad=st.load;P.level=st.level;
    P.off={...(P.off||{}),force:true};P.extras=false;
    saveProfile();tint();done_();forceRender();location.hash=to;toast(P.name?`C'est parti, ${P.name}`:"Programme prêt");
   };
@@ -6861,17 +6887,25 @@ function welcomeShow(force){
    if(w==="kit"){const k=+v;st.kit=st.kit.includes(k)?st.kit.filter(x=>x!==k):[...st.kit,k].sort((x,y)=>x-y);b.setAttribute("aria-pressed",String(st.kit.includes(k)));sum(st.kit.length?`Tu possèdes : ${st.kit.join(", ")} kg.`:"Choisis au moins une taille.");return}
    if(w==="day"){const n=+v;if(st.days.includes(n))st.days=st.days.filter(x=>x!==n);else if(st.days.length<3)st.days=[...st.days,n];else return toast("3 jours exactement : retire-en un d'abord.");d.querySelectorAll(".wl-days .wl-opt").forEach(x=>x.setAttribute("aria-pressed",String(st.days.includes(+x.dataset.v))));sum(daysInfo());return}
    if(w==="load"){st.load=+v;d.querySelectorAll(".wl-loads .wl-opt").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===st.load)));sum(`${kbTxt(st.load,st.kb)} pour le press et l'ABC.`);return}
+   if(w==="lvl"){st.level=v;st.load=null;draw();return}
    if(w==="close")return done_();
-   if(w==="back"){st.step=Math.max(0,st.step-1);if(force&&st.step===4)st.step=0;draw();return}
+   if(w==="back"){if(st.step===6&&st.pg>0){st.pg--;draw();return}if(force&&st.step===6){st.step=0;draw();return}st.step=Math.max(0,st.step-1);draw();return}
    if(w==="guide")return finish("#guide");
    if(w==="next"){
-    if(force){if(st.step===0){st.step=5;draw();return}return done_()}
+    if(force){if(st.step===0){st.step=6;st.pg=0;draw();return}if(st.step===6&&st.pg<(st.level==="deb"?9:8)){st.pg++;draw();return}return done_()}
     if(st.step===2&&!st.kit.length)return toast("Choisis au moins une kettlebell.");
     if(st.step===3&&st.days.length!==3)return toast("Choisis 3 jours.");
-    if(st.step<5){st.step++;draw();return}
+    if(st.step===6&&st.pg<(st.level==="deb"?9:8)){st.pg++;draw();return}
+    if(st.step===4&&!st.level)return toast("Choisis ton niveau.");
+    if(st.step<6){st.step++;st.pg=0;draw();return}
     finish("#seance");
    }
   });
+  let tx=null,ty=0;
+  d.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true});
+  d.addEventListener("touchend",e=>{if(tx==null||st.step!==6)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+   const last=st.pg>=(st.level==="deb"?9:8);
+   if(dx<0&&!last){st.pg++;draw()}else if(dx>0&&st.pg>0){st.pg--;draw()}},{passive:true});
   document.body.appendChild(d);draw();
  }catch{}
 }
