@@ -1,0 +1,9 @@
+Carnet Armor Building - version installable
+
+1. Va sur https://app.netlify.com/drop depuis un ordinateur (compte gratuit).
+2. Dézippe ce dossier, puis glisse le dossier entier dans la page.
+3. Netlify te donne une adresse en https. Ouvre-la dans Chrome sur ton téléphone.
+4. Menu de Chrome > Ajouter à l'écran d'accueil (ou Installer l'application).
+5. Dans l'ancienne version : Réglages > Sauvegarde complète, copie le texte.
+   Dans la nouvelle : Réglages > Restaurer une sauvegarde, colle-le.
+Le compteur caméra est dans Réglages > Compteur caméra (autorise la caméra quand Chrome le demande).
