@@ -1,0 +1,51 @@
+name: Construire l'APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Préparer le projet Android
+        run: |
+          unzip -q www.zip -d www
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          echo '{"appId":"fr.carnet.abf","appName":"Kuirass","webDir":"www"}' > capacitor.config.json
+          npx cap add android
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          mkdir assets
+          cp www/icon-1024.png assets/icon-only.png
+          cp www/icon-fg-1024.png assets/icon-foreground.png
+          python3 -c "import zlib,struct;w=h=1024;raw=b''.join(b'\x00'+bytes([0xF2,0xF1,0xEB])*w for _ in range(h));c=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff);open('assets/icon-background.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+c(b'IDAT',zlib.compress(raw))+c(b'IEND',b''))"
+          npm i -D @capacitor/assets@3
+          npx capacitor-assets generate --android --iconBackgroundColor '#F2F1EB' --iconBackgroundColorDark '#F2F1EB'
+          npx cap sync android
+      - name: Écran de démarrage sans logo
+        run: |
+          python3 - <<'PY'
+          import re,glob
+          for f in glob.glob('android/app/src/main/res/values*/styles.xml'):
+              t=open(f).read()
+              if 'AppTheme.NoActionBarLaunch' in t:
+                  t=re.sub(r'(<style name="AppTheme.NoActionBarLaunch"[^>]*>)',r'\1\n        <item name="windowSplashScreenBackground">#F2F1EB</item>\n        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>',t,1)
+                  open(f,'w').write(t)
+          PY
+          for d in android/app/src/main/res/drawable*; do rm -f "$d/splash.png"; done
+      - name: Construire l'APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carnet-abf-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
