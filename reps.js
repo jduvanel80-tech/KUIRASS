@@ -2,7 +2,7 @@
 (function (G) {
   const I = { ls: 11, rs: 12, le: 13, re: 14, lw: 15, rw: 16, lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28, lp: 17, rp: 18, li: 19, ri: 20, lhe: 29, rhe: 30, lf: 31, rf: 32 };
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-  const ok = (p, v = 0.4) => p && (p.visibility ?? 1) >= v;
+  const ok = (p, v = 0.3) => p && (p.visibility ?? 1) >= v;
   // Angle en degrés en b, avec x corrigé du ratio d'image pour ne pas déformer.
   const angle = (a, b, c, asp) => {
     const v1 = [(a.x - b.x) * asp, a.y - b.y], v2 = [(c.x - b.x) * asp, c.y - b.y];
@@ -15,13 +15,19 @@
   // Lit une pose : renvoie null si le corps n'est pas assez visible.
   function read(lm, asp) {
     const g = k => lm[I[k]];
-    if (![g("ls"), g("rs"), g("lh"), g("rh")].every(p => ok(p))) return null;
-    const sh = mid(g("ls"), g("rs")), hip = mid(g("lh"), g("rh"));
-    const torso = Math.hypot((sh.x - hip.x) * asp, sh.y - hip.y);
+    if (![g("ls"), g("rs")].every(p => ok(p))) return null;
+    const sh = mid(g("ls"), g("rs"));
+    const sw = Math.hypot((g("ls").x - g("rs").x) * asp, g("ls").y - g("rs").y);   // largeur d'épaules : grande de face, petite de profil
+    // Hanches cachées (kettlebells devant le ventre, vue de face) : on estime le tronc avec la dernière mesure fiable.
+    const hipsOk = ok(g("lh")) && ok(g("rh"));
+    let hip, torso;
+    if (hipsOk) { hip = mid(g("lh"), g("rh")); torso = Math.hypot((sh.x - hip.x) * asp, sh.y - hip.y); if (torso >= 0.06) G._tor = G._tor ? G._tor * 0.8 + torso * 0.2 : torso; }
+    else { torso = G._tor || sw * 1.3; hip = { x: sh.x, y: sh.y + torso }; }
     if (torso < 0.06) return null;
+    const front = sw / torso > 0.7;   // vue de face : l'inclinaison du buste n'est pas mesurable
     const hOf = (w, s) => (s.y - w.y) / torso;          // poignet au-dessus de l'épaule, en longueurs de tronc
     const hh = w => (hip.y - w.y) / torso;               // poignet au-dessus de la hanche
-    const out = { sh, hip, torso, lean: tilt(sh, hip, asp), shAsym: Math.abs(g("ls").y - g("rs").y) / torso };
+    const out = { sh, hip, torso, lean: front ? 0 : tilt(sh, hip, asp), front, shAsym: Math.abs(g("ls").y - g("rs").y) / torso };
     out.hL = ok(g("lw")) ? hOf(g("lw"), g("ls")) : -9; out.hR = ok(g("rw")) ? hOf(g("rw"), g("rs")) : -9;
     out.eL = ok(g("le")) && ok(g("lw")) ? angle(g("ls"), g("le"), g("lw"), asp) : 0;
     out.eR = ok(g("re")) && ok(g("rw")) ? angle(g("rs"), g("re"), g("rw"), asp) : 0;
