@@ -2091,7 +2091,7 @@ html body .tipsall[open]>summary{border-radius:8px}
 .ra .armn .num{font-size:40px}.ra .armn span{font-size:14px;letter-spacing:.1em}
 .ra .abar{margin:8px 0 4px}
 .armstage{position:relative;display:grid;place-items:center;margin:2px 0}
-.ra canvas.arm{width:auto;max-width:100%;height:clamp(210px,calc(100vh - 410px),400px);height:clamp(210px,calc(100svh - 410px),400px);margin:0 auto}
+.ra canvas.arm{width:min(100%,calc(clamp(210px,calc(100vh - 410px),400px)*1.012));width:min(100%,calc(clamp(210px,calc(100svh - 410px),400px)*1.012));height:auto;object-fit:contain;margin:0 auto}
 .aplay{position:absolute;right:0;bottom:4px;width:48px;height:48px;border-radius:14px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,138,42,.45);color:#FF8A2A;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .aplay svg{width:22px;height:22px;fill:currentColor}
 .aplay:active{background:rgba(255,138,42,.22)}
@@ -2160,6 +2160,18 @@ a.liblink:active{background:var(--line)}a.liblink:focus-visible{outline:2px soli
 #app .btn.link:not(.bkx):active,#sheet .btn.link:active{background:var(--line)}
 #sheet .wkday .btn.link,#sheet .colses .btn.link{min-height:34px;padding:0 12px;font-size:13px;background:var(--surface)}
 .plsup .row .btn.link{padding:0 12px!important}
+
+/* v396 couleurs des rangs */
+.rkw{display:flex;gap:8px;align-items:center;justify-content:center;text-align:left;color:#D5DBE0;font-size:13.5px;line-height:1.35;margin:6px 4px 4px}
+.rkw i{flex:none;width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.35)}
+#app .panel.rkh{margin-bottom:14px;padding:0}
+.rkh summary{cursor:pointer;font-weight:700;padding:14px 16px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.rkh summary::after{content:"+";color:#FF5300;font-size:22px;line-height:1}
+.rkh[open] summary::after{content:"−"}
+.rkh summary::-webkit-details-marker{display:none}
+.rkh>p,.rkh>h3{margin:0 16px 10px}
+.rkh>h3{font-size:15px;margin-top:14px}
+.rkh>p:last-child{margin-bottom:16px}
 
 #app{padding-top:calc(16px + env(safe-area-inset-top))}
 .overlay>.inner{padding-top:calc(14px + env(safe-area-inset-top))}
@@ -3430,7 +3442,7 @@ function viewMore(){
  
  </section>
  </div></details>
- <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 395</span></div></div>`;
+ <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 397</span></div></div>`;
 }
 
 function viewGuide(){
@@ -3501,11 +3513,13 @@ function rankCard(){
  const sub=lock?`Termine un cycle pour obtenir ton premier titre`:(r[3]?`Niveau ${t[2]===1?"I":"II"} · ${t[0]} kg`:`${t[0]} kg · rang ultime`);
  return `<a class="rkme-card" href="#rangs"><img src="${RKIMG[r[0]+t[2]]}" alt="" ${lock?'class="lock"':""}><div><b>${title}</b><span>${sub}</span><em>Voir tous les rangs ›</em></div></a>`;
 }
+const RKWHY=[["#8C6A5A","Fer brut et rouillé. L'apprenti n'a encore rien de poli."],["#B5653A","Bronze. Il sert un chevalier et commence à briller."],["#AEB8C2","Acier poli. L'armure de plaques du chevalier accompli."],["#2F6FD6","Azur et or. Le bleu dit la loyauté, l'or la noblesse."],["#1F9A6B","Sinople et or. Le vert dit l'espérance et les terres qu'on tient."],["#7B3FB5","Pourpre et or. Une teinture rare et chère, réservée aux rois."],["#16181B","Noir et braise. Le noir dit la constance, la braise la forge qui ne s'éteint pas."]];
+function rkHistory(){return `<details class="panel rkh"><summary>Pourquoi ces couleurs ?</summary><p>Au Moyen Âge, un chevalier casque fermé n'a plus de visage. On le reconnaît à son écu. Vers le XIIᵉ siècle, ces signes deviennent un système&nbsp;: l'héraldique. Les rangs de KUIRASS en reprennent les couleurs.</p><h3>Peu de couleurs, bien franches</h3><p>Deux «&nbsp;métaux&nbsp;»&nbsp;: l'or (jaune) et l'argent (blanc). Quelques «&nbsp;couleurs&nbsp;»&nbsp;: gueules (rouge), azur (bleu), sinople (vert), sable (noir) et pourpre. Une règle simple&nbsp;: jamais métal sur métal, ni couleur sur couleur. Le contraste se lit de loin, en pleine mêlée.</p><h3>La valeur monte avec le rang</h3><p>On commence par le fer rouillé, puis le bronze, puis l'acier poli. Ensuite arrivent les vraies couleurs, toujours avec de l'or&nbsp;: azur pour le seigneur, sinople pour le baron, pourpre pour le roi. Le pourpre était le plus rare, car la teinture coûtait une fortune.</p><h3>Et l'orange ?</h3><p>C'est la couleur de la forge et de la braise. Elle revient sur les sangles de toutes les kettlebells, et c'est l'accent de l'appli. Le rang Éternel sort des règles&nbsp;: noir et feu.</p><p class="small mut">Les sens des couleurs changent selon les époques et les auteurs. Ce sont les plus courants.</p></details>`}
 function viewRanks(){
  const me=myRank().earned;
  const img=(k,l,kg)=>`<figure class="rkf"><img src="${RKIMG[k+l]}" alt="Kettlebell ${kg} kg" loading="lazy"><figcaption>${kg} kg</figcaption></figure>`;
- const cards=RANKS.map(([k,n,a,b],i)=>`<section class="rkc${me&&me[1]===i?" rkme":""}">${me&&me[1]===i?'<span class="rkpill">Ton rang</span>':""}<h2>${n}</h2><p class="rks">${b?`Niveau 1 · ${a} kg &nbsp;·&nbsp; Niveau 2 · ${b} kg`:`${a} kg · rang ultime`}</p><div class="rkr">${img(k,1,a)}${b?img(k,2,b):""}</div></section>${i<RANKS.length-1?'<div class="rkx" aria-hidden="true">›</div>':""}`).join("");
- return `<header class="top"><h1>Rangs</h1></header><p class="small" style="margin-bottom:12px">Un rang se gagne en terminant un cycle ABF avec le poids correspondant.</p><div class="rkl">${cards}</div>`;
+ const cards=RANKS.map(([k,n,a,b],i)=>`<section class="rkc${me&&me[1]===i?" rkme":""}">${me&&me[1]===i?'<span class="rkpill">Ton rang</span>':""}<h2>${n}</h2><p class="rkw"><i style="background:${RKWHY[i][0]}"></i>${RKWHY[i][1]}</p><p class="rks">${b?`Niveau 1 · ${a} kg &nbsp;·&nbsp; Niveau 2 · ${b} kg`:`${a} kg · rang ultime`}</p><div class="rkr">${img(k,1,a)}${b?img(k,2,b):""}</div></section>${i<RANKS.length-1?'<div class="rkx" aria-hidden="true">›</div>':""}`).join("");
+ return `<header class="top"><h1>Rangs</h1></header><p class="small" style="margin-bottom:12px">Un rang se gagne en terminant un cycle ABF avec le poids correspondant.</p>${rkHistory()}<div class="rkl">${cards}</div>`;
 }
 let current="";
 const route=()=>{const h=location.hash.slice(1);return VIEWS[h.split("/")[0]]?h:current||"seance"};
