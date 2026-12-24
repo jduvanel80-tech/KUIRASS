@@ -3522,7 +3522,7 @@ function viewMore(){
  
  </section>
  </div></details>
- <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 414</span></div></div>`;
+ <div class="abt">${brandImg("abtlogo")}<div><b>KUIRASS</b><span>Kettlebell Training</span><span>version 416</span></div></div>`;
 }
 
 function viewGuide(){
@@ -8294,7 +8294,7 @@ function recStart(){
  if(!recOK()||!CAM||CAMTEST||CAM.rec)return;
  const v=CAM.video,w=v.videoWidth||640,h=v.videoHeight||480,cv=document.createElement("canvas");cv.width=w;cv.height=h;
  let rec;try{const mime=recMime();rec=new MediaRecorder(cv.captureStream(30),{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:1300000})}catch{return}
- const R={cv,ctx:cv.getContext("2d"),rec,chunks:[],bytes:0,mime:rec.mimeType||"video/webm",reps:0,active:false,stopAt:0,lastDraw:0,label:"",big:"",sub:"",flash:null,sets:0,startedAt:Date.now()};
+ const R={cv,ctx:cv.getContext("2d"),rec,chunks:[],bytes:0,mime:rec.mimeType||"video/webm",reps:0,active:false,stopAt:0,lastDraw:0,label:"",big:"",sub:"",flash:null,sets:0,startedAt:Date.now(),wk:run?.week||0,dy:run?.day||0,modes:[]};
  rec.ondataavailable=e=>{if(e.data&&e.data.size){R.chunks.push(e.data);R.bytes+=e.data.size;if(R.bytes>170e6&&!R.full){R.full=true;toast("Vidéo trop lourde : enregistrement arrêté");recPause(R)}}};
  try{rec.start(1500);rec.pause()}catch{return}
  CAM.rec=R;
@@ -8308,6 +8308,7 @@ function recSync(c){
 }
 function recText(){
  const R=CAM.rec,c=CAM.ctx;
+ if(c&&(c.mode==="press"||c.mode==="abc")&&!R.modes.includes(c.mode))R.modes.push(c.mode);
  if(c&&CAM.key){
   if(c.mode==="press"){const p=run?.press,goal=c.goal,n=Math.min((CAM.ev||0)+1,goal);R.label=`Press${p?` · série ${Math.min(p.n+1,p.sets.length)}/${p.sets.length}`:""}`;R.big=`Rep ${n}/${goal}`;R.sub=""}
   else if(c.mode==="abc"){const g=CAM.counter?.prog,r=(run?.abc?.rounds||0)+1;R.label="Complexe ABC";R.big=`Tour ${r}`;R.sub=g?`squats ${g.squat}/${g.S} · press ${g.press}/${g.P}`:""}
@@ -8318,8 +8319,8 @@ function recFrame(now){
  const v=CAM.video,ctx=R.ctx,w=R.cv.width,h=R.cv.height;if(!v.videoWidth)return;
  recText();
  ctx.save();if(camFace()==="user"){ctx.translate(w,0);ctx.scale(-1,1)}ctx.drawImage(v,0,0,w,h);ctx.restore();
- const k=w/640;ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,0,w,34*k);ctx.fillRect(0,h-(R.sub?96:76)*k,w,(R.sub?96:76)*k);
- ctx.fillStyle="#fff";ctx.textBaseline="middle";ctx.font=`600 ${18*k}px system-ui,sans-serif`;ctx.textAlign="left";ctx.fillText(R.label,12*k,17*k);
+ const k=w/640;const ses=R.wk?`Semaine ${R.wk} · Jour ${R.dy}`:"";ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,0,w,34*k);ctx.fillRect(0,h-(R.sub?96:76)*k,w,(R.sub?96:76)*k);
+ ctx.fillStyle="#fff";ctx.textBaseline="middle";ctx.font=`600 ${18*k}px system-ui,sans-serif`;ctx.textAlign="left";let fs=18;const full=ses?ses+" · "+R.label:R.label;ctx.font=`600 ${fs}px system-ui,sans-serif`;while(fs>11&&ctx.measureText(full).width>(w/k-100)){fs--;ctx.font=`600 ${fs}px system-ui,sans-serif`}ctx.save();ctx.scale(k,k);ctx.fillText(full,12,17);ctx.restore();
  ctx.textAlign="right";ctx.font=`600 ${14*k}px system-ui,sans-serif`;ctx.fillStyle="rgba(255,255,255,.75)";ctx.fillText("KUIRASS",w-12*k,17*k);
  ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font=`700 ${52*k}px system-ui,sans-serif`;ctx.fillText(R.big,14*k,h-(R.sub?58:38)*k);
  if(R.sub){ctx.font=`500 ${20*k}px system-ui,sans-serif`;ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillText(R.sub,14*k,h-20*k)}
@@ -8330,7 +8331,7 @@ function recFinish(){
  const R=CAM&&CAM.rec;if(!R||R.done)return;R.done=true;CAM.rec=null;
  const fin=()=>{if(!R.reps||R.bytes<8000)return;
   const blob=new Blob(R.chunks,{type:R.mime.split(";")[0]||"video/webm"});R.chunks=[];
-  vidSave(blob,{date:new Date().toISOString(),reps:R.reps,sets:R.sets,mime:blob.type})};
+  vidSave(blob,{date:new Date().toISOString(),reps:R.reps,sets:R.sets,mime:blob.type,wk:R.wk,dy:R.dy,modes:R.modes})};
  try{if(R.rec.state!=="inactive"){R.rec.onstop=fin;R.rec.stop()}else fin()}catch{fin()}
 }
 /* stockage de la dernière vidéo (IndexedDB) */
@@ -8345,12 +8346,13 @@ async function vidSave(blob,meta){
  if(busy){toast("Vidéo de la séance prête : Réglages, Coach technique");return}
  vidSheet({blob,meta});
 }
-const vidName=m=>"kuirass-seance-"+String(m.date).slice(0,10)+(m.mime==="video/mp4"?".mp4":".webm");
+const vidKind=m=>(m.modes||[]).map(x=>x==="abc"?"ABC":"Press").sort().reverse().join(" + ");
+const vidName=m=>"kuirass-"+(m.wk?`s${m.wk}-j${m.dy}-`:"seance-")+(m.modes&&m.modes.length?m.modes.map(x=>x==="abc"?"abc":"press").sort().reverse().join("-")+"-":"")+String(m.date).slice(0,10)+(m.mime==="video/mp4"?".mp4":".webm");
 function vidSheet(v){
  if(!v)return toast("Aucune vidéo enregistrée");
  try{VIDURL&&URL.revokeObjectURL(VIDURL)}catch{}VIDURL=URL.createObjectURL(v.blob);window.__vid=v;
  const mb=(v.blob.size/1048576).toFixed(1).replace(".",",");
- sheet(`<h2>Vidéo de la séance</h2><p class="small muted">${v.meta.reps} reps enregistrées, repos coupés. ${mb} Mo.</p><video controls playsinline preload="metadata" src="${VIDURL}" style="width:100%;border-radius:12px;background:#000;max-height:46vh"></video><div class="btns"><button class="btn primary" data-act="vid-share">Partager ou enregistrer</button><button class="btn" data-act="vid-dl">Télécharger</button><button class="btn" data-act="vid-del">Supprimer</button></div>`);
+ sheet(`<h2>${v.meta.wk?`Semaine ${v.meta.wk}, jour ${v.meta.dy}${vidKind(v.meta)?" · "+vidKind(v.meta):""}`:"Vidéo de la séance"}</h2><p class="small muted">${new Date(v.meta.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}. ${v.meta.reps} reps enregistrées, repos coupés. ${mb} Mo.</p><video controls playsinline preload="metadata" src="${VIDURL}" style="width:100%;border-radius:12px;background:#000;max-height:46vh"></video><div class="btns"><button class="btn primary" data-act="vid-share">Partager ou enregistrer</button><button class="btn" data-act="vid-dl">Télécharger</button><button class="btn" data-act="vid-del">Supprimer</button></div>`);
 }
 async function vidAction(act){
  if(act==="vid-open"){vidSheet(await vidGet());return}
