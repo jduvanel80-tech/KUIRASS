@@ -62,9 +62,9 @@
   // Compteur à deux seuils (hystérésis) : "haut" puis retour "bas" = 1 répétition.
   function makeCounter(mode) {
     const cfg = {
-      press: { up: 0.85, down: 0.45, sig: p => Math.max(p.hL, p.hR), arm: p => (p.hL >= p.hR ? "L" : "R") },
-      abc: { up: 0.85, down: 0.45, sig: p => Math.min(p.hL, p.hR), arm: () => "LR" },
-      abc1: { up: 0.85, down: 0.45, sig: p => Math.max(p.hL, p.hR), arm: p => (p.hL >= p.hR ? "L" : "R") },
+      press: { up: 0.6, down: 0.35, sig: p => Math.max(p.hL, p.hR), arm: p => (p.hL >= p.hR ? "L" : "R") },
+      abc: { up: 0.6, down: 0.35, sig: p => Math.min(p.hL, p.hR), arm: () => "LR" },
+      abc1: { up: 0.6, down: 0.35, sig: p => Math.max(p.hL, p.hR), arm: p => (p.hL >= p.hR ? "L" : "R") },
       swing: { up: 0.55, down: 0.15, sig: p => p.wm, arm: () => "LR" },
     }[mode];
     let state = "down", ema = null, cur = null, lastEnd = -9, t0 = null, minDrop = 9;
@@ -102,7 +102,7 @@
   function makeTech(kind) {
     const cfg = {
       clean: { up: 0.8, down: 0.35 }, snatch: { up: 1.45, down: 0.6 },
-      swing: { up: 0.5, down: 0.15 }, press: { up: 0.85, down: 0.45 },
+      swing: { up: 0.5, down: 0.15 }, press: { up: 0.6, down: 0.35 },
     }[kind];
     const act = p => { const a = p.sL, b = p.sR; if (a && b) return a.h >= b.h ? a : b; return a || b; };
     let state = "down", ema = null, lastEnd = -9, t0 = null, acc = null, asc = true, tUp = 0, done = false;
@@ -160,10 +160,10 @@
         if (!cur) cur = { start: t0 ?? t, peak: 0, peakT: t, lean: p.lean, hipAng: p.hipAng, elbow: 0, asym: p.shAsym, arm: "LR", drop: 9, sqLean: 0, armDiff: null };
         cur.lean = Math.max(cur.lean, p.lean); cur.asym = Math.max(cur.asym, p.shAsym);
         if (pr > 0 && lastAct && t - lastAct > 45) { reset(t); return null; }   // série abandonnée en route
-        if (pst === "down" && ema > 0.85) pst = "up";
+        if (pst === "down" && ema > 0.6) pst = "up";
         if (pst === "up") {
           if (ema >= cur.peak) { cur.peak = ema; cur.peakT = t; cur.elbow = Math.min(p.eL || 180, p.eR || 180); if (kb !== 1 && p.hL > -5 && p.hR > -5) cur.armDiff = Math.abs(p.hL - p.hR); }
-          if (ema < 0.45) { pst = "down"; pr++; prog.press = pr; lastAct = t; }
+          if (ema < 0.35) { pst = "down"; pr++; prog.press = pr; lastAct = t; }
         }
         if (pr > 0 && p.kneeDrop < 9) {
           ekd = ekd == null ? p.kneeDrop : ekd * 0.5 + p.kneeDrop * 0.5;
