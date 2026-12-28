@@ -3665,7 +3665,7 @@ function viewToday(){
  const n=nextSlot(),run=store.get(RUNKEY),all=done();
  let h=`<header class="top"><div><h1>@@T@@</h1><div class="muted">@@S@@</div></div></header><div class="stack">`;
  if(run){h+=`<div class="note"><strong>Séance en cours : semaine ${run.week}, jour ${run.day}</strong><div class="btns"><button class="btn primary" data-act="resume">Reprendre la séance</button><button class="btn" data-act="abandon">Abandonner</button></div></div>`}
- h+=vacNote()+extraCard()+padelNote()+forceNote()+ritualStrip();
+ h+=vacNote()+extraCard()+padelNote()+vidNote()+forceNote()+ritualStrip();
  const hh=h;h="";TLINKS="";
  const abfOff=!!P.off?.abf;
  if(!abfOff&&n&&Math.round((parseDay(dateOf(n.week,n.day))-parseDay(today()))/864e5)<=0){
@@ -9643,16 +9643,28 @@ function recStart(){
  CAM.rec=R;
 }
 function recPause(R){if(!R.active)return;try{R.rec.pause()}catch{}R.active=false;R.stopAt=0;document.getElementById("campip")?.classList.remove("rec")}
+/* kettlebells au sol : poignets sous les hanches pendant 2 s (reprise quand les poignets remontent à hauteur du rack) */
+function camFloor(p){
+ if(!CAM||!p)return;const hi=Math.max(p.hL,p.hR);if(hi<-5)return;const now=Date.now();
+ if(hi>-0.4){CAM.floor=false;CAM.lowSince=0}
+ else if(hi<-0.8){if(!CAM.lowSince)CAM.lowSince=now;if(now-CAM.lowSince>1500)CAM.floor=true}
+ else CAM.lowSince=0;
+}
+function recFinal(){
+ try{if(!run)return false;const k=run.blocks[run.i];return run.i===run.blocks.length-1&&!!(run.next||blockDone(k))}catch{return false}
+}
 function recSync(c){
  const R=CAM&&CAM.rec;if(!R||R.full)return;const now=Date.now();
- const want=!!c&&!CAM.check&&CAM.restUntil<=now;
+ const fin=recFinal()&&R.reps>0;R.fin=fin;
+ const want=!CAM.check&&(fin||(!!c&&CAM.restUntil<=now&&!CAM.floor));
  if(want){R.stopAt=0;if(!R.active){try{R.rec.resume()}catch{}R.active=true;R.sets++;document.getElementById("campip")?.classList.add("rec")}}
- else if(R.active){if(!R.stopAt)R.stopAt=now+1800;else if(now>=R.stopAt)recPause(R)}   // 1,8 s de plus après la dernière rep
+ else if(R.active){if(CAM.floor)recPause(R);else if(!R.stopAt)R.stopAt=now+1800;else if(now>=R.stopAt)recPause(R)}   // 1,8 s de plus après la dernière rep
 }
 function recText(){
  const R=CAM.rec,c=CAM.ctx;
  if(c&&(c.mode==="press"||c.mode==="abc")&&!R.modes.includes(c.mode))R.modes.push(c.mode);
- if(c&&CAM.key){
+if(R.fin){R.label=R.label||"Séance";R.big="Terminé";R.sub=""}
+ else if(c&&CAM.key){
   if(c.mode==="press"){const p=run?.press,goal=c.goal,n=Math.min((CAM.ev||0)+1,goal);R.label=`Press${p?` · série ${Math.min(p.n+1,p.sets.length)}/${p.sets.length}`:""}`;R.big=`Rep ${n}/${goal}`;R.sub=""}
   else if(c.mode==="abc"){const g=CAM.counter?.prog,r=(run?.abc?.rounds||0)+1;R.label="Complexe ABC";R.big=`Tour ${r}`;R.sub=g?`squats ${g.squat}/${g.S} · press ${g.press}/${g.P}`:""}
  }
@@ -9686,8 +9698,14 @@ let VIDURL=null;
 async function vidSave(blob,meta){
  try{await vidPut({blob,meta})}catch{}
  const busy=document.querySelector("#sheet .scrim,#form .overlay,#win");
- if(busy){toast("Vidéo de la séance prête : Réglages, Coach technique");return}
+ try{localStorage.setItem("kuirass-vidnew","1")}catch{}
+ const free=()=>!document.querySelector("#sheet .scrim,#form .overlay,#win");
+ if(!free()){toast("Vidéo prête : elle s’ouvrira quand tu fermeras cet écran");let n=0;const iv=setInterval(()=>{if(free()||++n>600){clearInterval(iv);if(free()&&localStorage.getItem("kuirass-vidnew")==="1")setTimeout(()=>vidSheet({blob,meta}),400)}},700);return}
  vidSheet({blob,meta});
+}
+function vidNote(){
+ try{if(localStorage.getItem("kuirass-vidnew")!=="1"||!camAvail())return "";
+  return `<div class="note padelnote"><strong>La vidéo de ta séance est prête</strong><p class="small">Enregistre-la maintenant : elle est remplacée à ta prochaine séance filmée.</p><div class="btns"><button class="btn primary" data-act="vid-open">Voir et enregistrer</button></div></div>`}catch{return ""}
 }
 const vidKind=m=>(m.modes||[]).map(x=>x==="abc"?"ABC":"Press").sort().reverse().join(" + ");
 const vidName=m=>"kuirass-"+(m.wk?`s${m.wk}-j${m.dy}-`:"seance-")+(m.modes&&m.modes.length?m.modes.map(x=>x==="abc"?"abc":"press").sort().reverse().join("-")+"-":"")+String(m.date).slice(0,10)+(m.mime==="video/mp4"?".mp4":".webm");
@@ -9700,11 +9718,11 @@ function vidSheet(v){
 async function vidAction(act){
  if(act==="vid-open"){vidSheet(await vidGet());return}
  const v=window.__vid;if(!v)return;
- if(act==="vid-dl"){const a=document.createElement("a");a.href=VIDURL;a.download=vidName(v.meta);document.body.appendChild(a);a.click();a.remove();toast("Vidéo téléchargée");return}
+ if(act==="vid-dl"){try{localStorage.removeItem("kuirass-vidnew")}catch{}const a=document.createElement("a");a.href=VIDURL;a.download=vidName(v.meta);document.body.appendChild(a);a.click();a.remove();toast("Vidéo téléchargée");return}
  if(act==="vid-share"){const f=new File([v.blob],vidName(v.meta),{type:v.blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Ma séance KUIRASS"});return}}catch(e){if(e&&e.name==="AbortError")return}
   return vidAction("vid-dl")}
- if(act==="vid-del"){await vidDel();window.__vid=null;closeSheet();toast("Vidéo supprimée")}
+ if(act==="vid-del"){try{localStorage.removeItem("kuirass-vidnew")}catch{}await vidDel();window.__vid=null;closeSheet();toast("Vidéo supprimée")}
 }
 
 /* Synchro caméra (niveau 1) : le chevalier prend la position détectée. */
@@ -9740,6 +9758,7 @@ function camResults(r){
  const lm=r.poseLandmarks;
  if(lm){ctx.lineWidth=5;ctx.strokeStyle="#6C86FF";CAM_BONES.forEach(([a,b])=>{if((lm[a].visibility??1)>.4&&(lm[b].visibility??1)>.4){ctx.beginPath();ctx.moveTo(lm[a].x*cv.width,lm[a].y*cv.height);ctx.lineTo(lm[b].x*cv.width,lm[b].y*cv.height);ctx.stroke()}})}
  if(CAM.check)camCheckVis(lm);
+ camFloor(lm?Reps.read(lm,cv.width/cv.height):null);
  const c=CAM.ctx;if(!c||!CAM.counter||CAM.key!==camCtx()?.key||CAM.restUntil>Date.now())return;
  const p=lm?Reps.read(lm,cv.width/cv.height):null;camLive(c,p);if(!p)return;
  const rep=CAM.counter.update(performance.now()/1000,p);
