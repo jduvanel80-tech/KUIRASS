@@ -2478,16 +2478,16 @@ details.more .btns{margin-top:8px}
 @media (max-height:980px){
  #app header.top{margin-bottom:6px;gap:2px}
  #app header.top h1{font-size:34px!important;line-height:1!important}
- #app .dvc>.hero{min-height:0!important;padding:12px 16px!important;gap:8px!important;border-radius:20px!important}
- #app .dvc>.hero .dsc{display:none!important}
- #app .dvc>.hero .rscn{display:flex;justify-content:center;max-height:110px;overflow:hidden}
- #app .dvc>.hero .rscn>*{max-height:110px;width:auto;max-width:100%}
+ #app .dvc>.hero{min-height:calc(100dvh - 152px)!important;padding:12px 16px!important;gap:8px!important;border-radius:20px!important}
+ #app .dvc>.hero .dsc{flex:1 1 0!important;min-height:0!important;max-height:260px;height:auto!important}
+ #app .dvc>.hero .rscn{display:flex;justify-content:center;flex:1 1 110px;min-height:110px;max-height:260px;overflow:hidden}
+ #app .dvc>.hero .rscn>*{height:100%;width:auto;max-width:100%;object-fit:contain}
  #app .dvc .inrit .rit{min-height:52px;padding:6px 12px}
  #app .dvc .inrit .rit img{width:36px;height:36px}
  #app .dvc .hero h2{font-size:30px!important;line-height:.95!important;margin:2px 0 0!important}
  #app .dvc .hero .target{padding-top:6px!important;padding-bottom:6px!important}
  #app .dvc .hero .target .num{font-size:24px!important}
- #app .dvc>.hero>.btn.primary.big{padding-top:13px!important;padding-bottom:13px!important;min-height:0!important}
+ #app .dvc>.hero>.btn.primary.big{padding-top:13px!important;padding-bottom:13px!important;min-height:0!important;font-size:19px!important;letter-spacing:0!important;white-space:nowrap}
 }
 @media (max-height:800px){#app .dvc>.hero .rscn{display:none}#app .dvc>.hero .qk.inc .qk-s{padding-top:6px;padding-bottom:6px}}
 .qsrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:7px 12px;border:0;border-radius:10px;background:rgba(128,128,128,.16);color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}.qsrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qs3{grid-template-columns:repeat(3,1fr)!important}.qsrow b{color:#FF5300;flex:none}
@@ -3751,7 +3751,7 @@ function viewToday(){
   </div>`;TLINKS=`<div class="optrow"><button class="btn" data-act="qs-open">Rythme ABC et échelles de press</button><button class="btn" data-act="wu" data-id="${blocksOf(n.order).length>1?"wuboth":blocksOf(n.order)[0]==="press"?"wupress":"wuabc"}">Échauffement du jour</button><button class="btn" data-act="x-shift" data-k="abf">Décaler à demain</button><button class="btn" data-act="skip" data-w="${n.week}" data-d="${n.day}">Passer la séance</button><button class="btn" data-act="manual" data-w="${n.week}" data-d="${n.day}">Saisir sans minuteur</button><button class="btn" data-act="edit-target" data-w="${n.week}" data-d="${n.day}">Modifier l'objectif</button></div>`;
  }else if(abfOff){if(!forceOn(today())){const pd=planDue(today());h+=pd.length?`<div class="hero k-rest"><div><span class="pill rest">Plans</span><h2>${pd.length>1?pd.length+" séances prévues":"Une séance prévue"}</h2><div class="muted">Tes plans du jour sont juste en dessous.</div></div><div class="btns"><button class="btn" data-act="mob">Étirements</button></div></div>`:restCard(all,n)}}else if(!n)h+=cycleEnd();else if(!forceOn(today())||abfDay(today()))h+=restCard(all,n);
  h+=forceCard();
- const tb00=h,isDone=/class="hero k-done/.test(tb00),isRest=/class="hero k-rest/.test(tb00),tb0=(isDone||isRest)&&HOFF===0&&/<\/div>\s*$/.test(tb00)?tb00.replace(/<\/div>\s*$/,dayNote()+"</div>"):tb00,inCard=!isDone&&/<div class="hero/.test(tb0)&&/<\/div>\s*$/.test(tb0),tb=inCard?tb0.replace(/<\/div>\s*$/,quickBar(isRest).replace('class="qk','class="qk inc')+"</div>"):tb0;h=hh+dayNav(tb)+(isDone&&HOFF===0?"":inCard?"":quickBar(isRest))+(HOFF===0?notesBelow+bkBanner()+(typeof hookCard==="function"?hookCard(n,all):""):"")+planToday();
+ const tb00=h,isDone=/class="hero k-done/.test(tb00),isRest=/class="hero k-rest/.test(tb00),tb0=isDone&&HOFF===0&&/<\/div>\s*$/.test(tb00)?tb00.replace(/<\/div>\s*$/,dayNote()+"</div>"):tb00,inCard=!isDone&&/<div class="hero/.test(tb0)&&/<\/div>\s*$/.test(tb0),tb=inCard?tb0.replace(/<\/div>\s*$/,quickBar(isRest).replace('class="qk','class="qk inc')+(isRest&&HOFF===0?dayNote():"")+"</div>"):tb0;h=hh+dayNav(tb)+(isDone&&HOFF===0?"":inCard?"":quickBar(isRest))+(HOFF===0?notesBelow+bkBanner()+(typeof hookCard==="function"?hookCard(n,all):""):"")+planToday();
  {const hd=HDATE||today(),k=Math.round((parseDay(hd)-parseDay(today()))/864e5),T=k===0?"Aujourd’hui":k===1?"Demain":k===2?"Après-demain":k===-1?"Hier":k===-2?"Avant-hier":k>2?`Dans ${k} jours`:`Il y a ${-k} jours`;h=h.replace("@@T@@",T).replace("@@S@@",(P.name?"Salut "+esc(P.name)+" · ":"")+esc(fmtDay(hd,true))+(typeof rankTitle==="function"?" · "+esc(rankTitle()):""))}
  h+=advice().map(a=>`<div class="note info"><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p><p class="small muted">Repère ajouté, hors livre.</p><div class="btns">${a.field?`<button class="btn primary" data-act="accept" data-key="${a.key}">Appliquer</button>`:""}<button class="btn" data-act="dismiss" data-key="${a.key}">${a.field?"Garder ma charge":"Compris"}</button></div></div>`).join("");
  h+=`<details class="hdet calfold"><summary>Calendrier du mois</summary>${calendarSection()}</details>`+(P.quotes===false?"":quoteCard());
