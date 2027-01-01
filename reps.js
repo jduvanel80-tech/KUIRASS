@@ -1,39 +1,59 @@
-// Comptage de répétitions et coach de mouvement à partir des repères MediaPipe (x, y normalisés, y vers le bas).
+// Comptage de répétitions et coach de mouvement, VUE DE FACE (téléphone en face de toi, corps entier visible).
+// Repères MediaPipe (x, y normalisés, y vers le bas). Toutes les hauteurs sont en « longueurs de tronc ».
 (function (G) {
   const I = { ls: 11, rs: 12, le: 13, re: 14, lw: 15, rw: 16, lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28 };
+  const VIS = 0.3;
+  const vis = (p, v = VIS) => !!p && (p.visibility ?? 1) >= v;
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-  const ok = (p, v = 0.4) => p && (p.visibility ?? 1) >= v;
   const avg = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
+  const medN = (buf, v, n = 3) => { buf.push(v); if (buf.length > n) buf.shift(); if (buf.length < n) return v; return buf.slice().sort((x, y) => x - y)[(n - 1) >> 1]; };
+  const med3 = (buf, v) => medN(buf, v, 3);
   const angle = (a, b, c, asp) => {
     const v1 = [(a.x - b.x) * asp, a.y - b.y], v2 = [(c.x - b.x) * asp, c.y - b.y];
     const d = Math.hypot(...v1) * Math.hypot(...v2);
     return d ? Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / d))) * 180 / Math.PI : 180;
   };
-  const tilt = (top, bottom, asp) => Math.abs(Math.atan2((top.x - bottom.x) * asp, bottom.y - top.y)) * 180 / Math.PI;
 
-  // Lit une pose : null si le corps n'est pas assez visible. Hauteurs en longueurs de tronc.
+  // Échelle du corps : la plus grande de la longueur du tronc et de 1,3 x la largeur d'épaules.
+  // De face, la largeur d'épaules reste stable quand on se penche ; le tronc sert quand on se tourne un peu.
+  let scEma = null;
+  const smoothScale = s => { if (scEma == null || Math.abs(s - scEma) > scEma * 0.4) scEma = s; else scEma = scEma * 0.85 + s * 0.15; return scEma; };
+
+  // Lit une pose : null si les épaules ne sont pas visibles. Les hanches et les genoux sont facultatifs.
   function read(lm, asp) {
+    if (!lm) return null;
     const g = k => lm[I[k]];
-    if (![g("ls"), g("rs"), g("lh"), g("rh")].every(p => ok(p))) return null;
-    const sh = mid(g("ls"), g("rs")), hip = mid(g("lh"), g("rh"));
-    const torso = Math.hypot((sh.x - hip.x) * asp, sh.y - hip.y);
-    if (torso < 0.06) return null;
-    const hOf = (w, s) => (s.y - w.y) / torso, hh = w => (hip.y - w.y) / torso;
-    const out = { sh, hip, torso, lean: tilt(sh, hip, asp), shAsym: Math.abs(g("ls").y - g("rs").y) / torso };
-    out.hL = ok(g("lw")) ? hOf(g("lw"), g("ls")) : -9; out.hR = ok(g("rw")) ? hOf(g("rw"), g("rs")) : -9;
-    out.eL = ok(g("le")) && ok(g("lw")) ? angle(g("ls"), g("le"), g("lw"), asp) : 0;
-    out.eR = ok(g("re")) && ok(g("rw")) ? angle(g("rs"), g("re"), g("rw"), asp) : 0;
-    out.wm = ok(g("lw")) && ok(g("rw")) ? hh(mid(g("lw"), g("rw"))) : ok(g("lw")) ? hh(g("lw")) : ok(g("rw")) ? hh(g("rw")) : -9;
-    const kn = ok(g("lk")) && ok(g("rk")) ? mid(g("lk"), g("rk")) : null;
-    out.hipAng = kn ? angle(sh, hip, kn, asp) : 180;
-    out.kneeDrop = kn ? (kn.y - hip.y) / torso : 9; // 0 = hanches au niveau des genoux
+    const ls = g("ls"), rs = g("rs");
+    if (!vis(ls) || !vis(rs)) return null;
+    const sw = Math.hypot((ls.x - rs.x) * asp, ls.y - rs.y);
+    if (sw < 0.04) return null;
+    const sh = mid(ls, rs);
+    let hip = vis(g("lh"), 0.25) && vis(g("rh"), 0.25) ? mid(g("lh"), g("rh")) : null;
+    let torso = hip ? Math.hypot((sh.x - hip.x) * asp, sh.y - hip.y) : 0;
+    if (torso > sw * 2.3) { hip = null; torso = 0; }          // hanches mal placées
+    const scale = smoothScale(Math.max(torso, sw * 1.3));
+    const hipY = hip ? hip.y : sh.y + scale;
+    const wr = (w, s) => (vis(w) ? (s.y - w.y) / scale : -9);
+    const out = { sh, hip: hip || { x: sh.x, y: hipY }, torso: scale, scale, sw };
+    out.lean = hip ? Math.abs(Math.atan2((sh.x - hip.x) * asp, hip.y - sh.y)) * 180 / Math.PI : 0;   // penché sur le côté
+    out.shAsym = Math.abs(ls.y - rs.y) / scale;
+    out.hL = wr(g("lw"), ls); out.hR = wr(g("rw"), rs);
+    out.eL = vis(g("le")) && vis(g("lw")) ? angle(ls, g("le"), g("lw"), asp) : 0;
+    out.eR = vis(g("re")) && vis(g("rw")) ? angle(rs, g("re"), g("rw"), asp) : 0;
+    const wl = vis(g("lw")) ? g("lw") : null, wrr = vis(g("rw")) ? g("rw") : null;
+    const wmid = wl && wrr ? mid(wl, wrr) : wl || wrr;
+    out.wm = wmid ? (hipY - wmid.y) / scale : -9;               // poignets au-dessus des hanches
+    out.cy = (sh.y + hipY) / 2;                                   // hauteur du corps (pour les squats)
+    const kn = vis(g("lk")) && vis(g("rk")) ? mid(g("lk"), g("rk")) : null;
+    out.kneeDrop = kn ? (kn.y - hipY) / scale : 9;
+    out.hipAng = 180;
     return out;
   }
 
   // Compteur à deux seuils (hystérésis) : « haut » puis retour « bas » = 1 répétition.
   function makeSig(cfg) {
-    let state = "down", ema = null, cur = null, lastEnd = -9, t0 = null, minDrop = 9;
-    const reps = [];
+    let state = "down", ema = null, cur = null, lastEnd = -9, t0 = null;
+    const buf = [], reps = [];
     return {
       reps,
       get value() { return ema; },
@@ -41,21 +61,25 @@
         if (!p) return null;
         const raw = cfg.sig(p);
         if (raw < -5) return null;
-        ema = ema == null ? raw : ema * 0.5 + raw * 0.5;
-        minDrop = Math.min(minDrop, p.kneeDrop);
-        if (state === "down" && ema > cfg.up && t - lastEnd > 0.35) {
+        const v = medN(buf, raw, cfg.win || 5);                   // écarte les pics de une ou deux images
+        ema = ema == null ? v : ema * 0.5 + v * 0.5;
+        if (state === "down" && ema > cfg.up && t - lastEnd > 0.3) {
           state = "up";
-          cur = { start: t0 ?? t, peak: ema, peakT: t, lean: p.lean, hipAng: p.hipAng, elbow: 0, asym: p.shAsym, arm: cfg.arm(p), drop: minDrop };
+          cur = { start: t0 ?? t, upAt: t, peak: ema, peakT: t, lean: p.lean, hipAng: 180, elbow: 0, asym: p.shAsym, arm: cfg.arm(p), drop: 9 };
         }
         if (state === "up") {
-          if (ema >= cur.peak) {
-            cur.peak = ema; cur.peakT = t; cur.hipAng = p.hipAng;
-            cur.elbow = cur.arm === "L" ? p.eL : cur.arm === "R" ? p.eR : Math.min(p.eL || 180, p.eR || 180);
+          if (ema >= cur.peak) { cur.peak = ema; cur.peakT = t; }
+          if (ema > 0.8 * cur.peak && cur.peak > 0.5) {            // plateau haut : on garde le coude le plus tendu
+            const arm = cfg.arm(p);
+            const el = arm === "L" ? p.eL : arm === "R" ? p.eR : Math.min(p.eL || 180, p.eR || 180);
+            if (el > cur.elbow) cur.elbow = el;
           }
           cur.lean = Math.max(cur.lean, p.lean); cur.asym = Math.max(cur.asym, p.shAsym);
           if (ema < cfg.down) {
-            state = "down"; cur.end = t; cur.dur = t - cur.start; lastEnd = t; t0 = t; cur.drop = minDrop; minDrop = 9;
-            cur.dbg = `pic ${cur.peak.toFixed(2)} · coude ${Math.round(cur.elbow)}° · tronc ${Math.round(cur.lean)}° · ${cur.dur.toFixed(1)} s`;
+            state = "down"; lastEnd = t; t0 = t;
+            if (t - cur.upAt < (cfg.dwell || 0.3) || cur.peak < (cfg.minPeak || 0)) { cur = null; return null; }   // simple parasite, pas une répétition
+            cur.end = t; cur.dur = t - cur.start;
+            cur.dbg = `pic ${cur.peak.toFixed(2)} · coude ${Math.round(cur.elbow)}° · penché ${Math.round(cur.lean)}° · ${cur.dur.toFixed(1)} s`;
             reps.push(cur); const r = cur; cur = null; return r;
           }
         }
@@ -65,43 +89,83 @@
   }
   const best = p => Math.max(p.hL, p.hR);
   const CFG = {
-    press: { up: 0.6, down: 0.35, sig: best, arm: p => (p.hL >= p.hR ? "L" : "R") },
-    swing: { up: 0.55, down: 0.15, sig: p => p.wm, arm: () => "LR" },
-    clean: { up: -0.35, down: -0.8, sig: best, arm: p => (p.hL >= p.hR ? "L" : "R") },
-    snatch: { up: 0.6, down: -0.3, sig: best, arm: p => (p.hL >= p.hR ? "L" : "R") },
+    press: { up: 0.6, down: 0.35, dwell: 0.35, sig: best, arm: p => (p.hL >= p.hR ? "L" : "R") },
+    swing: { up: 0.5, down: 0.3, dwell: 0.2, win: 3, minPeak: 0.6, sig: p => p.wm, arm: () => "LR" },
+    clean: { up: -0.35, down: -0.8, dwell: 0.2, win: 3, sig: best, arm: p => (p.hL >= p.hR ? "L" : "R") },
+    snatch: { up: 0.6, down: -0.3, dwell: 0.3, sig: best, arm: p => (p.hL >= p.hR ? "L" : "R") },
   };
   const makeCounter = mode => makeSig(CFG[mode] || CFG.press);
   const makeTech = kind => makeSig(CFG[kind] || CFG.press);
 
-  // Complexe ABC : 2 cleans, 1 press, 3 front squats (à une kettlebell : 2 press, 4 squats).
-  // Un tour est rendu après le dernier squat ; les squats ne comptent qu'après le press.
+  // Complexe ABC.
+  // 2 kettlebells : 2 cleans, 1 press, 3 front squats.
+  // 1 kettlebell : (press gauche, press droit, 2 squats) deux fois, soit 4 presses et 4 squats.
+  // Le tour est rendu après le dernier squat. Les squats ne comptent qu'après le press de leur phase.
+  // Le squat se mesure par la descente du corps (épaules et hanches) par rapport à ta position debout.
   function makeComplex(kb) {
-    const P = kb === 1 ? 2 : 1, S = kb === 1 ? 4 : 3, prog = { press: 0, squat: 0, P, S };
-    let ema = null, up = false, low = false, t0 = null, peak = 0, lean = 0, elbow = 0, asym = 0, drop = 9, tStart = null;
+    const one = kb === 1;
+    const phases = one ? [["p", 2], ["s", 2], ["p", 2], ["s", 2]] : [["p", 1], ["s", 3]];
+    const prog = { press: 0, squat: 0, P: one ? 4 : 1, S: one ? 4 : 3 };
+    const hp = [], cyb = [], cyLog = [];
+    let ph = 0, inPh = 0, ema = null, cyE = null, up = false, upAt = 0, low = false, dMax = 0, curDepth = 0;
+    let pkNow = -9, elNow = 0, lagNow = 0, lean = 0, asym = 0, tStart = null, lastEv = null;
+    let presses = [], depths = [], lag = 0;
+    const reset = () => {
+      ph = 0; inPh = 0; up = false; low = false; dMax = 0; pkNow = -9; elNow = 0; lagNow = 0; lean = 0; asym = 0; lag = 0;
+      tStart = null; lastEv = null; presses = []; depths = []; prog.press = 0; prog.squat = 0;
+    };
+    const next = () => { inPh++; if (inPh >= phases[ph][1]) { ph++; inPh = 0; } };
     return {
       prog,
+      reset,
       get value() { return ema; },
+      get depth() { return curDepth; },
       update(t, p) {
         if (!p) return null;
-        const raw = kb === 1 ? best(p) : Math.min(p.hL, p.hR);
-        if (raw < -5) return null;
-        ema = ema == null ? raw : ema * 0.5 + raw * 0.5;
-        if (tStart == null) tStart = t;
+        if (lastEv != null && t - lastEv > 20) reset();            // tour abandonné : on repart de zéro
         lean = Math.max(lean, p.lean); asym = Math.max(asym, p.shAsym);
-        if (prog.press < P) {
-          if (!up && ema > 0.6) { up = true; peak = Math.max(peak, ema); elbow = kb === 1 ? Math.max(p.eL, p.eR) : Math.min(p.eL || 180, p.eR || 180); }
-          if (up) { if (ema > peak) { peak = ema; elbow = kb === 1 ? Math.max(p.eL, p.eR) : Math.min(p.eL || 180, p.eR || 180); } if (ema < 0.35) { up = false; prog.press++; } }
+        // descente du corps, mesurée depuis la position la plus haute des 15 dernières secondes
+        const cy = med3(cyb, p.cy);
+        cyE = cyE == null ? cy : cyE * 0.5 + cy * 0.5;
+        cyLog.push([t, cyE]); while (cyLog.length && t - cyLog[0][0] > 15) cyLog.shift();
+        let base = Infinity; for (const e of cyLog) if (e[1] < base) base = e[1];
+        const d = (cyE - base) / p.scale; curDepth = d;
+        if (ph >= phases.length) return null;
+
+        if (phases[ph][0] === "p") {
+          const vL = p.hL > -5, vR = p.hR > -5;
+          if (!vL && !vR) return null;
+          const pr = vL && vR ? (one ? Math.max(p.hL, p.hR) : (p.hL + p.hR) / 2) : vL ? p.hL : p.hR;
+          const pv = medN(hp, pr, 5); ema = ema == null ? pv : ema * 0.5 + pv * 0.5;
+          if (!up && ema > 0.5) { up = true; upAt = t; pkNow = ema; elNow = 0; lagNow = 0; if (tStart == null) tStart = t; }
+          if (up) {
+            if (ema >= pkNow) { pkNow = ema; lagNow = !one && vL && vR ? Math.abs(p.hL - p.hR) : 0; }
+            if (ema > 0.8 * pkNow && pkNow > 0.5) {
+              const el = one ? Math.max(p.eL, p.eR) : Math.min(p.eL || 180, p.eR || 180);
+              if (el > elNow) elNow = el;
+            }
+            if (ema < 0.3) {
+              up = false;
+              if (t - upAt >= 0.35) { presses.push({ pk: pkNow, el: elNow }); lag = Math.max(lag, lagNow); prog.press++; lastEv = t; next(); }
+            }
+          }
           return null;
         }
-        if (prog.squat < S) {
-          drop = Math.min(drop, p.kneeDrop);
-          if (!low && p.kneeDrop < 0.7) low = true;
-          if (low && p.kneeDrop > 0.95) { low = false; prog.squat++; }
+
+        // phase des squats
+        if (!low && d > 0.42) { low = true; dMax = d; }
+        if (low) {
+          dMax = Math.max(dMax, d);
+          if (d < 0.18) { low = false; depths.push(dMax); prog.squat++; lastEv = t; next(); }
         }
-        if (prog.squat >= S) {
-          const r = { peak, lean, elbow, asym, drop, hipAng: 180, dur: t - tStart, arm: "LR" };
-          r.dbg = `press ${peak.toFixed(2)} · coude ${Math.round(elbow)}° · squat ${drop.toFixed(2)} · tronc ${Math.round(lean)}°`;
-          prog.press = 0; prog.squat = 0; up = low = false; peak = 0; lean = 0; elbow = 0; asym = 0; drop = 9; tStart = null;
+        if (ph >= phases.length) {
+          const els = presses.map(x => x.el).filter(Boolean);
+          const r = {
+            peak: Math.min(...presses.map(x => x.pk)), elbow: els.length ? Math.min(...els) : 0, lean, asym, lag,
+            depth: Math.min(...depths), drop: 9, hipAng: 180, dur: t - (tStart ?? t), arm: "LR",
+          };
+          r.dbg = `press ${r.peak.toFixed(2)} · coude ${Math.round(r.elbow)}° · squat ${r.depth.toFixed(2)} · penché ${Math.round(lean)}°`;
+          reset();
           return r;
         }
         return null;
@@ -109,45 +173,44 @@
     };
   }
 
-  // Défauts d'une répétition, selon l'exercice (fm : press, abc, tclean, tpress, tswing, tsnatch).
+  // Défauts d'une répétition, vue de face (fm : press, abc, tclean, tpress, tswing, tsnatch).
   function flaws(fm, r) {
     const f = [];
     if (fm === "press" || fm === "tpress") {
-      if (r.peak < 1.0 || (r.elbow && r.elbow < 160)) f.push("lockout");
-      if (r.lean > 14) f.push("cambre");
+      if (r.peak < 0.9 || (r.elbow && r.elbow < 150)) f.push("lockout");
+      if (r.lean > 12) f.push("cote");
     } else if (fm === "abc") {
-      if (r.peak < 1.0 || (r.elbow && r.elbow < 160)) f.push("lockout");
-      if (r.lean > 14) f.push("cambre");
-      if (r.drop > 0.35) f.push("squat");
+      if (r.peak < 0.9 || (r.elbow && r.elbow < 150)) f.push("lockout");
+      if (r.lean > 12) f.push("cote");
+      if (r.depth != null && r.depth < 0.75) f.push("squat");
+      if (r.lag > 0.4) f.push("inegal");
     } else if (fm === "tswing") {
       if (r.peak > 1.2) f.push("bras");
-      if (r.hipAng < 160) f.push("hanches");
-      if (r.lean > 12) f.push("cambre");
+      if (r.lean > 10) f.push("cote");
     } else if (fm === "tclean") {
       if (r.peak < -0.45) f.push("rack");
-      if (r.lean > 20) f.push("loin");
+      if (r.lean > 12) f.push("cote");
     } else if (fm === "tsnatch") {
-      if (r.peak < 1.0 || (r.elbow && r.elbow < 160)) f.push("lockout");
-      if (r.lean > 16) f.push("loin");
+      if (r.peak < 0.9 || (r.elbow && r.elbow < 150)) f.push("lockout");
+      if (r.lean > 12) f.push("cote");
     }
     return f;
   }
   const COACH = {
     lockout: { say: "Verrouille le bras", short: "lockout incomplet", why: "Un bras tendu au-dessus de l'épaule porte la charge sur les os, pas sur l'épaule.", how: ["Pousse jusqu'à ce que le coude soit tendu et le poignet au-dessus de l'épaule.", "Pause d'une demi-seconde en haut, biceps près de l'oreille."] },
-    cambre: { say: "Garde le tronc gainé", short: "dos cambré", why: "Se pencher en arrière pour finir la rep donne du jeu au bas du dos.", how: ["Serre les fessiers et les abdos avant de pousser.", "Garde les côtes vers le bas, regard droit devant."] },
+    cote: { say: "Reste bien droit", short: "penché sur le côté", why: "Un tronc penché sur le côté déplace la charge et fatigue le bas du dos.", how: ["Garde les deux épaules à la même hauteur.", "Serre les fessiers et gaine les abdos avant de pousser."] },
+    inegal: { say: "Monte les deux bras ensemble", short: "bras inégaux", why: "Un bras qui monte plus tard que l'autre déséquilibre le mouvement et l'épaule.", how: ["Pousse les deux kettlebells en même temps.", "Si un côté traîne, baisse la charge."] },
     squat: { say: "Descends plus bas", short: "squat trop haut", why: "Un squat plus profond travaille mieux les jambes et garde le torse vertical avec la charge au rack.", how: ["Descends jusqu'à ce que les hanches arrivent au niveau des genoux.", "Garde les coudes serrés et la charge contre la poitrine."] },
     bras: { say: "Ne tire pas avec les bras", short: "bras trop hauts", why: "Dans le swing, la kettlebell monte par la poussée des hanches, pas par les bras.", how: ["Laisse la kettlebell monter jusqu'à hauteur de poitrine.", "Les bras restent détendus, la poussée vient des hanches."] },
-    hanches: { say: "Verrouille les hanches", short: "hanches non verrouillées", why: "Finir debout, fessiers serrés, donne la puissance du swing et protège le dos.", how: ["Termine chaque swing droit comme un piquet.", "Serre les fessiers en haut, sans te pencher en arrière."] },
     rack: { say: "Monte au rack", short: "rack incomplet", why: "La kettlebell doit se poser contre la poitrine pour que la suite du mouvement soit stable.", how: ["Ramène le coude contre le corps et pose la cloche sur l'avant-bras.", "Poignet droit, cloche au niveau de la poitrine."] },
-    loin: { say: "Protège ton dos", short: "dos penché", why: "Un tronc trop incliné à la fin du mouvement charge le bas du dos.", how: ["Finis grand, hanches sous les épaules.", "Évite de te pencher en arrière pour récupérer la cloche."] },
-    devant: { say: "Garde la cloche proche", short: "cloche trop devant", why: "Une cloche loin du corps tire sur les épaules et le dos.", how: ["Fais passer la cloche près du corps.", "Pousse les hanches avant de tirer."] },
-    poignet: { say: "Poignet droit", short: "poignet plié", why: "Un poignet plié rend la cloche instable.", how: ["Aligne la cloche sur l'avant-bras.", "Serre la poignée avant de monter."] },
-    talons: { say: "Garde les talons au sol", short: "talons décollés", why: "Les talons au sol gardent l'équilibre et la poussée des jambes.", how: ["Répartis le poids sur tout le pied.", "Pousse dans le sol avant de monter."] },
-    jambes: { say: "Utilise les jambes", short: "jambes inactives", why: "Les jambes donnent l'élan de départ et soulagent les épaules.", how: ["Fléchis légèrement les genoux avant de pousser.", "Étends les jambes en même temps que les bras."] },
     fatigue: { say: "Garde le tempo", short: "ralentissement", why: "Tu ralentis en fin de série : la technique s'effrite quand la fatigue arrive.", how: ["Prends une charge ou un volume qui te laisse garder le même rythme.", "Arrête la série dès que le tempo chute."] },
     asym: { say: "Épaules à plat", short: "épaules inclinées", why: "Des épaules inégales déséquilibrent le mouvement.", how: ["Garde les deux épaules à la même hauteur.", "Rentre le menton et allonge la nuque."] },
+    // anciennes clés (vue de profil), gardées pour les schémas déjà présents
+    cambre: { say: "Garde le tronc gainé", short: "dos cambré", why: "Se pencher en arrière pour finir la rep donne du jeu au bas du dos.", how: ["Serre les fessiers et les abdos avant de pousser.", "Garde les côtes vers le bas, regard droit devant."] },
+    hanches: { say: "Verrouille les hanches", short: "hanches non verrouillées", why: "Finir debout, fessiers serrés, donne la puissance du swing et protège le dos.", how: ["Termine chaque swing droit comme un piquet.", "Serre les fessiers en haut, sans te pencher en arrière."] },
+    loin: { say: "Protège ton dos", short: "dos penché", why: "Un tronc trop incliné à la fin du mouvement charge le bas du dos.", how: ["Finis grand, hanches sous les épaules.", "Évite de te pencher en arrière pour récupérer la cloche."] },
   };
-  const ORDER = ["lockout", "cambre", "loin", "squat", "bras", "hanches", "rack", "devant", "poignet", "talons", "jambes", "fatigue", "asym"];
+  const ORDER = ["lockout", "cote", "inegal", "cambre", "loin", "squat", "bras", "hanches", "rack", "fatigue", "asym"];
   const cue = f => { const a = Array.isArray(f) ? f : f ? [f] : []; return ORDER.find(k => a.includes(k)) || null; };
   function summarize(fm, reps) {
     const n = reps.length, res = { n, notes: [], tip: null, top: null, clean: 0, durs: reps.map(r => +(r.dur || 0).toFixed(2)) };
