@@ -6263,7 +6263,7 @@ Squats sautés=Squat sauté|Pieds largeur d'épaules, pointes légèrement ouver
 Petits sauts=Petits rebonds|Debout, pieds largeur de hanches, genoux souples.|Rebondis sur l'avant des pieds, talons presque au sol;Garde les genoux légèrement fléchis;Reste léger, comme avec une corde à sauter;Enchaîne de petits sauts réguliers.|Respire en rythme.|Mollets, chevilles, cœur.|Des sauts trop hauts;Les talons qui claquent;Les épaules qui montent.|Monter sur la pointe des pieds sans sauter.|Un pied à la fois, ou plus vite.|Douleur au tendon d'Achille ou à la cheville.
 Sprint|Départ debout ou en fente, buste légèrement penché, regard devant.|Pousse fort sur les jambes pour accélérer;Balance les bras en opposition;Garde les foulées rapides et élastiques;Ralentis progressivement à la fin.|Respire fort et naturellement.|Cuisses, fessiers, mollets, cœur.|Partir sans échauffement;Le buste qui se redresse trop tôt;Les épaules crispées.|Un sprint à 70 % de ta vitesse.|Des départs plus lourds, ou plus long.|Tiraillement musculaire brusque.
 Trot sur place|Debout, bras relâchés, pieds largeur de hanches.|Cours sur place, en légèreté;Monte doucement en rythme au fil des secondes;Balance les bras sans les raidir;Garde le buste droit.|Respire régulièrement par le nez et la bouche.|Jambes, cœur.|Taper fort des talons;Les épaules qui montent;Se pencher en avant.|Une simple marche sur place.|Genoux plus hauts, ou plus vite.|Douleur à la cheville ou au genou.
-Pas chassés|Debout, genoux souples, légèrement accroupi.|Fais de petits pas de côté en gardant les pieds proches du sol;Un pied reste toujours au sol, sans sauter;Reste bas, buste droit;Change de côté à intervalles réguliers.|Respire régulièrement.|Fessiers, cuisses, chevilles.|Croiser les pieds;Se redresser;Sauter.|Moins bas, pas plus lents.|Plus bas, ou avec un élastique autour des cuisses.|Douleur au genou.
+Pas chassés|Debout, genoux souples, légèrement accroupi.|Sans te déplacer, transfère ton poids d’un pied sur l’autre par petits appuis latéraux;Un pied reste toujours au sol, sans sauter;Reste bas, buste droit;Garde le rythme, comme si tu te déplaçais de côté.|Respire régulièrement.|Fessiers, cuisses, chevilles.|Croiser les pieds;Se redresser;Sauter.|Moins bas, pas plus lents.|Plus bas, ou avec un élastique autour des cuisses.|Douleur au genou.
 Balanciers de jambe|Debout, une main sur un support, buste droit.|Balance une jambe d'avant en arrière, sans forcer;Garde le buste bien droit;Augmente l'amplitude petit à petit;Change de jambe au signal.|Respire calmement.|Arrière et avant des hanches, ischios.|Cambrer le dos;Aller trop vite;Plier la jambe d'appui.|Un petit balancement.|Un balancement plus ample, ou latéral.|Douleur à la hanche ou à l'aine.
 Grandes fentes avec rotation|Debout, pieds largeur de hanches.|Fais un grand pas en avant en fente;Pose une main au sol ou sur le genou;Ouvre l'autre bras vers le plafond en tournant le buste;Reviens et change de jambe.|Expire en ouvrant, inspire en revenant.|Hanches, cuisses, haut du dos.|Le genou qui rentre;Un pas trop court;Tourner sans contrôle.|Une fente simple sans rotation.|Un pas plus grand, ou maintenir la rotation.|Douleur au genou ou au dos.
 Marche latérale avec élastique|Élastique léger au-dessus des genoux, pieds largeur de hanches, genoux un peu fléchis.|Fais un pas de côté en gardant l'élastique tendu;Ramène l'autre pied sans le laisser se relâcher;Marche plusieurs pas dans un sens, puis l'autre;Les genoux ne rentrent pas.|Respire normalement.|Fessiers (côté des hanches).|Les genoux qui rentrent;Le buste qui penche;Un élastique trop dur.|Un élastique plus léger.|Un élastique plus fort, ou plus bas sur les jambes.|Douleur au genou.
@@ -6545,7 +6545,7 @@ const WU={
  coss:["Cossack squat",40,"5 par côté","Poids du corps, descends un peu plus à chaque rep.","côté"],
  rdl1:["RDL unilatéral au poids de corps",30,"6 par jambe","Bras tendus devant pour l'équilibre.","jambe"],
  trot:["Trot sur place",35,"35 secondes","Léger, bras relâchés. Monte doucement en rythme pour faire monter le cœur."],
- chasse:["Pas chassés",25,"25 secondes","Petits pas de côté, genoux souples, sans sauter. Quelques pas à droite, puis à gauche."],
+ chasse:["Pas chassés",25,"25 secondes","Sur place : petits appuis d’un pied sur l’autre, genoux souples, sans sauter, comme des pas de côté sans avancer."],
  pushs:["Pompes lentes",25,"5 reps","Descente en 3 s, corps gainé. Sur les genoux si besoin."],
  calf:["Montées sur les pointes",20,"12 reps","Monte haut, redescends en 2 s."],
  yraise:["Élévations en Y",20,"8 reps","Allongé sur le ventre, haltères de 2 kg, pouces vers le plafond."]
@@ -6561,7 +6561,7 @@ const lightPair=l=>{const a=[warmKg(l),lightOf(l)];return kitSorted()?[...new Se
 // Échauffement padel : environ 10 minutes, debout, sans raquette. [zone, mouvement, secondes, consigne, changer de jambe à mi-temps]
 const PADEL=[
  ["Départ","Trot sur place",60,"Léger, bras relâchés. Monte en rythme doucement pour faire monter le cœur et réchauffer les muscles."],
- ["Départ","Pas chassés",30,"De petits pas de côté, genoux souples, en restant bas. Sans sauter : un pied reste toujours au sol. Quelques pas à droite, puis à gauche."],
+ ["Départ","Pas chassés",30,"Sur place : petits appuis d’un pied sur l’autre, genoux souples, en restant bas. Sans sauter : un pied reste toujours au sol. Sans avancer."],
  ["Hanches","Balanciers de jambe",30,"Une main sur la grille, balance une jambe d'avant en arrière. Change de jambe au signal.",true,"jambe"],
  ["Hanches","Fentes latérales",25,"Hanches en arrière, l'autre jambe tendue. Change de côté au signal.",true,"côté"],
  ["Hanches","Grandes fentes avec rotation",25,"Grand pas, main au sol ou sur le genou, ouvre l'autre bras. Change de jambe au signal.",true,"jambe"],
@@ -6803,7 +6803,7 @@ wm("jumpsq","cardio","Squats sautés",[8,12,15],2,"hop","Descends en squat, saut
 wm("inch","cardio","Chenilles",[4,6,8],6,"Chenille","Mains au sol, avance jusqu'à la planche, reviens en marchant sur les mains.");
 wm("pogo","cardio","Petits sauts sur place",[30,40,60],.5,"hop","Rebonds courts sur l'avant des pieds, jambes presque tendues, sans bruit.");
 wm("march","cardio","Marche active sur place",[40,45,50],1,"jog","Genoux modérés, bras qui balancent, allure soutenue sans impact.",{u:"s"});
-wm("shuffle","cardio","Pas chassés",[30,40,45],1,"shuffle","Quelques pas à droite puis à gauche, genoux souples.",{u:"s"});
+wm("shuffle","cardio","Pas chassés",[30,40,45],1,"shuffle","Sur place, petits appuis d’un pied sur l’autre, genoux souples.",{u:"s"});
 // kettlebells
 wm("swing","kb","Swings à deux mains",[12,15,20],1.8,"swing","Charnière de hanche, les fessiers propulsent, les bras restent souples.",{kb:1});
 wm("swingalt","kb","Swings alternés",[12,16,20],2,"swing1","Change de main en haut, au moment où la cloche flotte.",{kb:1});
@@ -7439,6 +7439,9 @@ const MOBA={
  po:["Cercles de Poignets"]
 };
 const MOBA_NEEDS={"Passages d’Épaules au Bâton":"barre"};
+// Petite pièce : ces exercices demandent de se déplacer. Sans « Grand espace », on les remplace par une version sur place.
+const INPLACE={"Ramper Bébé":["Cross-Crawl Debout","Insecte Mort","Balancier à Quatre Pattes"],"Ramper Léopard":["Insecte Mort","Ours Statique","Balancier Mains et Pieds"],"Ramper en Arrière":["Superman Alterné","Insecte Mort","Balancier Mains et Pieds"],"Marche de l’Ours":["Ours Statique","Balancier Mains et Pieds"],"Marche du Crabe":["Pont de l’Épaule","Demi-Pont"],"Marche sur les Pointes":["Montées sur Pointes","Marche sur Place"],"Marche sur les Talons":["Marche sur Place","Montées sur Pointes"]};
+Object.keys(INPLACE).forEach(n=>{MOBA_NEEDS[n]="place"});
 // thèmes du jour : l'ordre des zones travaillées
 const MTHEMES=[["Hanches libres",["fo","ha","ha","do","ha","mo","is","ha","fo"]],["Dos et épaules",["nu","ep","do","ep","do","po","ha","fo","do"]],["Corps entier",["nu","ep","do","ha","is","mo","fo","ha","do"]],["Bas du corps",["mo","ha","is","ha","mo","fo","ha","do","is"]],["Haut du corps",["nu","ep","ep","do","do","po","fo","ha","ep"]],["Rotations",["do","ha","ep","do","ha","fo","nu","mo","do"]],["Réveil et équilibre",["fo","do","ha","ep","mo","nu","fo","ha","ep"]]];
 const STHEMES=[["Hanches et jambes",["ha","is","qu","ha","mo","is","ha"]],["Haut du corps",["ep:pectoraux","ep:dorsaux","ep:triceps","do","nu","po","ep:arriere"]],["Corps entier",["ha","ep","is","do","mo","nu","qu","po","ha"]],["Dos et hanches",["do","ha","do","ha","is","mo","do"]],["Détente",["do","ha","is","do","nu","ha","ep"]],["Jambes lourdes",["mo","qu","is","ha","mo","is","qu"]],["Épaules et nuque",["ep:pectoraux","nu","ep:dorsaux","po","do","ep:triceps","nu"]]];
@@ -7462,11 +7465,12 @@ function buildActive({slots,weak=[],seconds,equip,find,rot=0}){
 const AFTER={
  padel:["ha","mo","ep:pectoraux","po","do","ha","ep:dorsaux","qu","is","nu"],
  mix:["ha","ep:pectoraux","mo","po","is","do","ha","ep:dorsaux","qu","ep:triceps"],
- abc:["ha","ha","is","mo","ep:dorsaux","po","qu","do","ha"],
- press:["ep:pectoraux","ep:dorsaux","ep:triceps","do","po","nu","ep:arriere","ha","is"],
- both:["ha","ep:pectoraux","is","ep:dorsaux","mo","po","ha","do","ep:triceps","qu","nu"],
+ abc:["ha","is","ep:dorsaux","ep:pectoraux","po","ha","mo","ep:triceps","qu","do"],
+ press:["ep:dorsaux","ep:pectoraux","po","is","do:lateral","ep:triceps","ha","do","ep:arriere","nu"],
+ both:["ha","ep:dorsaux","is","ep:pectoraux","po","mo","do:lateral","ha","ep:triceps","qu","do","nu"],
  rest:["ha","is","ep","do","mo","qu","ha","po","nu"]
 };
+const SUPZ={press:"dos et avant-bras (tractions), flancs (valise), ischios et hanches (swings)",abc:"dos et avant-bras (chin-ups), hanches (genoux suspendu), pectoraux, triceps et poignets (pompes), ischios et bas du dos (RDL)",both:"dos, pectoraux, triceps, avant-bras, hanches, ischios et flancs (presses, ABC et supersets)"};
 const CTX_NAME={padel:"Après le padel",mix:"Après padel et séance",abc:"Après l'ABC",press:"Après le press",both:"Après press et ABC",rest:"Jour sans séance"};
 const ZONES_NAME={ha:"hanches",ep:"épaules",do:"dos",is:"ischios",qu:"quadriceps",nu:"nuque",mo:"mollets et chevilles",po:"poignets"};
 // Échauffement : mouvements ajoutés pour les zones faibles au test (utiles à la séance), en plus de la base.
@@ -8452,7 +8456,7 @@ function clean(o){
   // positions retirées ("") ou remplacées dans les routines proposées
   for(const [k,v] of Object.entries(o.edits||{})){if(!v||typeof v!=="object")continue;
     const m=Object.fromEntries(Object.entries(v).filter(([n,to])=>find(n)&&(to===""||find(to))));if(Object.keys(m).length)S.edits[k.slice(0,40)]=m}
-  S.prep=[0,5,10].includes(o.prep)?o.prep:5;S.voice=!!o.voice;S.protoDur=o.d15?num(o.protoDur,60,3600,900):900;S.d15=1;S.mobDur=num(o.mobDur,60,3600,900);if(o.equip&&typeof o.equip==="object")S.equip=Object.fromEntries(["barre","banc","rouleau"].map(k=>[k,!!o.equip[k]]));S.t=num(o.t,0,1e14,0);
+  S.prep=[0,5,10].includes(o.prep)?o.prep:5;S.voice=!!o.voice;S.protoDur=o.d15?num(o.protoDur,60,3600,900):900;S.d15=1;S.mobDur=num(o.mobDur,60,3600,900);if(o.equip&&typeof o.equip==="object")S.equip=Object.fromEntries(["barre","banc","rouleau","place"].map(k=>[k,!!o.equip[k]]));S.t=num(o.t,0,1e14,0);
   S.gv=1;S.goal=o.gv?Math.round(num(o.goal,1,7,5)):5;
   {const a=o.atl&&typeof o.atl==="object"?o.atl:{},zs=["ha","ep","do","is","qu","nu","mo","po"];
    S.atl={goal:["reveil","chauffe","mobi","recup","detente"].includes(a.goal)?a.goal:"mobi",min:[3,5,8,10,15,20,30,40].includes(a.min)?a.min:10,zones:(Array.isArray(a.zones)?a.zones:[]).filter(z=>zs.includes(z)).slice(0,8),seed:Math.round(num(a.seed,1,9999,1)),lib:zs.includes(a.lib)?a.lib:"",libN:Math.round(num(a.libN,30,400,30))}}
@@ -8521,14 +8525,18 @@ function refresh(){
 }
 const custom=()=>S.custom.map(r=>({...r,g:r.os?"Original Strength":"Mes routines",c:"#f4f7f8",mine:true}));
 // matériel nécessaire à certaines positions
-const NEEDS={...Object.fromEntries(Object.values(STATIC).flat().filter(x=>x[2]).map(x=>[x[0],x[2]])),"Pigeon Surélevé":"banc"};
+const NEEDS={...Object.fromEntries(Object.values(STATIC).flat().filter(x=>x[2]).map(x=>[x[0],x[2]])),"Pigeon Surélevé":"banc",...Object.fromEntries(Object.keys(INPLACE).map(n=>[n,"place"]))};
 const usable=n=>allowed(NEEDS[n],S.equip);
 const editKey=r=>r.base||r.id;
 // lignes d'une routine : [nom, durée, raison, position d'origine, retirée]
+const fitP=p=>{if(S.equip.place)return p;const names=new Set(p.map(x=>x[0])),out=[];
+  for(const x of p){if(!INPLACE[x[0]]){out.push(x);continue}
+    const o=INPLACE[x[0]].find(n=>!names.has(n)&&find(n));if(o){names.add(o);out.push([o,x[1],...x.slice(2)])}}
+  return out};
 function lines(r){
-  if(r.mine)return r.p.map(x=>[x[0],x[1],"",x[0],false]);
+  if(r.mine)return fitP(r.p).map(x=>[x[0],x[1],"",x[0],false]);
   const ed=S.edits[editKey(r)]||{},over=S.over[r.id]||{},seen=new Set(),out=[];
-  for(const [n,d,why] of r.p){
+  for(const [n,d,why] of fitP(r.p)){
     const to=ed[n];
     if(to===""||to&&!usable(to)){out.push([n,d,why,n,true]);continue}
     const name=to||n;if(seen.has(name))continue;seen.add(name);
@@ -8545,7 +8553,7 @@ const isEvening=()=>new Date().getHours()>=19;
 // numéro du jour : la routine du jour change chaque jour
 const dayRot=()=>Math.round(parseDay(today()).getTime()/864e5);
 const TZ="Étirements par zone",TD="Corps entier, par durée";
-const kitKey=()=>["barre","banc","rouleau"].filter(k=>S.equip[k]).join("");
+const kitKey=()=>["barre","banc","rouleau","place"].filter(k=>S.equip[k]).join("");
 const built=()=>[
   ...[5,10,15,20].map(m=>({g:TD,id:"d-"+m+"-"+kitKey(),base:"d-"+m,t:m+" min",p:make(AFTER.rest,m*60)})),
   ...Object.keys(STATIC).map(z=>({g:TZ,id:"z-"+z+"-"+kitKey(),base:"z-"+z,t:Z[z],p:make(Array(8).fill(z),480)}))
@@ -8604,7 +8612,7 @@ function whyBox(kind){
   const li=(b,t)=>{const s=el("p","small");s.innerHTML=`<b>${b}</b> ${t}`;p.append(s)};
   if(kind==="s"){
     const {t,mo,pad,ctx}=choice(),th=ctx==="rest"?STHEMES[dayRot()%STHEMES.length]:null;
-    li("Selon tes séances :",ctx==="rest"?"aucune séance ni padel aujourd’hui dans ton carnet, donc une routine de récupération pour tout le corps.":`ton carnet indique « ${CTX_NAME[ctx].toLowerCase()} ». Les étirements visent ce qui a travaillé.`);
+    li("Selon tes séances :",ctx==="rest"?"aucune séance ni padel aujourd’hui dans ton carnet, donc une routine de récupération pour tout le corps.":`ton carnet indique « ${CTX_NAME[ctx].toLowerCase()} ». Les étirements visent ce qui a travaillé : ${SUPZ[ctx]||"les zones de la séance"}.`);
     li("Zones ciblées :",zl(th?th[1]:AFTER[ctx])+(th?" (thème du jour : "+th[0].toLowerCase()+")":"")+".");
     li("Tes points faibles :",weak.length?weak.map(z=>ZONES_NAME[z]).join(", ")+", repérés à ton dernier test. Ils passent en priorité et reviennent plus souvent.":"aucun test de souplesse fait, la routine reste équilibrée. Fais le test pour l’adapter à toi.");
     li("Le moment :",isEvening()?"c’est le soir, donc des postures plus douces pour t’apaiser.":"en journée, des positions un peu plus dynamiques.");
@@ -8615,6 +8623,7 @@ function whyBox(kind){
     li("Zones ciblées :",zl(th[1])+".");
     li("Tes points faibles :",weak.length?weak.map(z=>ZONES_NAME[z]).join(", ")+", repérés à ton dernier test. Ils reviennent plus souvent.":"aucun test fait pour l’instant, la routine reste équilibrée.");
     li("Matériel :",S.equip.barre?"avec la barre, comme tu l’as coché.":"sans matériel. Coche la barre dans « Régler la routine » pour plus de choix.");
+    li("Espace :",S.equip.place?"grand espace : ramper et marcher sont possibles.":"petite pièce : tout se fait sur place, sans ramper ni marcher. Coche « Grand espace » pour les déplacements.");
     li("Séances faites :","la mobilité reste la même qu’il y ait eu séance ou non : ce sont des mouvements actifs, utiles chaque jour. Les étirements, eux, s’adaptent à ta séance.");
   }
   d.append(p);return d;
@@ -8627,8 +8636,8 @@ function mobCard(){
     btn("Commencer · "+mobMin()+" min",()=>{cur=r.id;show("detail")},"primary cta"),whyBox("m"));
   const det=el("details","hdet"),kit=el("div","chips");
   det.append(el("summary","","Régler la routine"));
-  for(const [k,l] of [["barre","Barre"]]){const b=btn((S.equip[k]?"✓ ":"")+l,()=>{S.equip={...S.equip,[k]:!S.equip[k]};save();refresh()},S.equip[k]?"sel":"");b.setAttribute("aria-pressed",!!S.equip[k]);kit.append(b)}
-  det.append(el("span","small","Matériel disponible :"),kit);
+  for(const [k,l] of [["barre","Barre"],["place","Grand espace"]]){const b=btn((S.equip[k]?"✓ ":"")+l,()=>{S.equip={...S.equip,[k]:!S.equip[k]};save();refresh()},S.equip[k]?"sel":"");b.setAttribute("aria-pressed",!!S.equip[k]);kit.append(b)}
+  det.append(el("span","small","Matériel et espace (Grand espace : pour ramper et marcher) :"),kit);
   card.append(det);
   return card;
 }
@@ -9394,7 +9403,7 @@ const CTX_WHAT={abc:"l’ABC",press:"le press",both:"le press et l’ABC",mix:"l
 // Étirements : le bon moment selon la séance d’aujourd’hui, celle d’hier ou le padel
 function strCand(){
   const t=trainingToday(),pad=padelToday(),h=hourNow(),gap=gapDays(),y=addD(tk(),-1),yc=sessCtx(y),yp=padelOn(y);
-  const o=(key,tag,title,why,ctx,calm)=>({key,tag,title,why,min:8,mins:[3,5,8,12],build:m=>sR(AFTER[ctx],m,{t:title,key,calm:calm||h>=20})});
+  const o=(key,tag,title,why,ctx,calm)=>({key,tag,title,why,min:8,mins:[3,5,8,12,15,20],build:m=>sR(AFTER[ctx],m,{t:title,key,calm:calm||h>=20})});
   if(t.when==="after"){const c=pad?"mix":t.ctx;return o("after"+c,"Après ta séance",CTX_NAME[c],"Ta séance est faite et tes muscles sont chauds : c’est le bon moment pour étirer ce qui a travaillé.",c)}
   if(pad)return o("padel","Après le padel","Récupération après le padel","Hanches, mollets, épaules et poignets ont beaucoup travaillé sur le terrain.","padel");
   if(t.when==="before")return o("later"+t.ctx,"Pour après ta séance","Étirements après "+(CTX_WHAT[t.ctx]||"la séance"),"Ta séance est prévue aujourd’hui. Fais-les une fois terminée, quand tes muscles sont chauds.",t.ctx);
@@ -9638,7 +9647,7 @@ function renderAtelier(){
   const a=atl(),r=atlBuild(),ps=steps(r),tot=sum(ps);
   const chips=(arr,cur,act)=>arr.map(([v,l])=>`<button type="button" data-a="${act}" data-v="${v}" class="${cur(v)?"on":""}" aria-pressed="${cur(v)}">${esc(l)}</button>`).join("");
   const sc=(()=>{try{return lastScores()}catch{return null}})(),wz=autoZ();
-  const libZ=a.lib,list=[...ACTIVE].filter(n=>{const f=find(n);return f&&(!libZ||f.z.includes(libZ))}).sort((x,y)=>x.localeCompare(y,"fr"));
+  const libZ=a.lib,list=[...ACTIVE].filter(n=>{const f=find(n);return f&&usable(n)&&(!libZ||f.z.includes(libZ))}).sort((x,y)=>x.localeCompare(y,"fr"));
   $("atelier").innerHTML=`
   <section class="sx-card at-intro"><h2>La Forge</h2><p class="small">Forge ta souplesse : compose ta séance, suis une campagne ou pioche dans l’arsenal.</p></section>
   <section class="sx-card"><div class="sx-h"><h3>Forge ta séance</h3></div>
